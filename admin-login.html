@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#050816" />
+  <title>Admin Login | RBR POLTI HOUSE — Secure Control Portal</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS — LUXURY DARK NAVY + BLUE / PURPLE GLASSMORPHISM
+       ========================================================================== */
+    :root {
+      --bg-black: #030612;
+      --bg-navy: #091024;
+      --bg-navy-elevated: #0f172a;
+
+      --glass-bg: rgba(13, 20, 42, 0.72);
+      --glass-bg-strong: rgba(15, 23, 46, 0.88);
+      --glass-border: rgba(148, 163, 184, 0.18);
+      --glass-border-focus: rgba(139, 92, 246, 0.65);
+
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --purple-400: #a78bfa;
+      --purple-500: #8b5cf6;
+      --purple-600: #7c3aed;
+      --cyan-400: #22d3ee;
+
+      --text-100: #f8fafc;
+      --text-200: #e2e8f0;
+      --text-300: #cbd5e1;
+      --text-400: #94a3b8;
+      --text-500: #64748b;
+
+      --success-bg: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.45);
+      --success-text: #6ee7b7;
+
+      --error-bg: rgba(239, 68, 68, 0.14);
+      --error-border: rgba(248, 113, 113, 0.45);
+      --error-text: #fca5a5;
+
+      --info-bg: rgba(59, 130, 246, 0.14);
+      --info-border: rgba(96, 165, 250, 0.45);
+      --info-text: #93c5fd;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --radius-full: 9999px;
+
+      --shadow-card: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 60px rgba(59, 130, 246, 0.12);
+      --shadow-btn: 0 12px 30px rgba(99, 102, 241, 0.38);
+      --transition-fast: 170ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       RESET & BASE STYLES
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at 18% 18%, #101c42 0%, var(--bg-navy) 42%, var(--bg-black) 100%);
+      color: var(--text-100);
+      line-height: 1.55;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--purple-400);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       ANIMATED AMBIENT BACKGROUND ORBS & GRID
+       ========================================================================== */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.8) 0%, transparent 78%);
+      -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.8) 0%, transparent 78%);
+    }
+
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.55;
+      will-change: transform;
+    }
+
+    .orb-blue {
+      width: 380px;
+      height: 380px;
+      top: -110px;
+      left: -90px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.72), rgba(37, 99, 235, 0));
+      animation: floatOrbOne 14s ease-in-out infinite alternate;
+    }
+
+    .orb-purple {
+      width: 420px;
+      height: 420px;
+      bottom: -130px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.7), rgba(124, 58, 237, 0));
+      animation: floatOrbTwo 16s ease-in-out infinite alternate;
+    }
+
+    .orb-cyan {
+      width: 240px;
+      height: 240px;
+      top: 48%;
+      left: 55%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.25), rgba(34, 211, 238, 0));
+      animation: floatOrbOne 18s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatOrbOne {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(44px, 32px) scale(1.12); }
+    }
+
+    @keyframes floatOrbTwo {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-48px, -34px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       MAIN LOGIN CONTAINER & GLASSMORPHISM CARD
+       ========================================================================== */
+    .login-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      animation: cardEntrance 0.65s var(--transition-base) both;
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .top-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--blue-500), var(--purple-600));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-100);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-400);
+      font-weight: 600;
+    }
+
+    .back-site-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-200);
+      transition: all var(--transition-fast);
+      backdrop-filter: blur(10px);
+    }
+
+    .back-site-link:hover {
+      background-color: rgba(96, 165, 250, 0.16);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: #ffffff;
+      transform: translateX(-2px);
+    }
+
+    .glass-card {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 28px 22px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.42), rgba(167, 139, 250, 0.14), rgba(139, 92, 246, 0.42));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .security-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      color: var(--blue-400);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .glow-heading {
+      font-size: clamp(26px, 5vw, 32px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 0%, #bfdbfe 48%, #ddd6fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.42));
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-400);
+    }
+
+    /* ==========================================================================
+       STATUS BANNER & INLINE ALERTS
+       ========================================================================== */
+    .status-alert {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      animation: fadeAlert 0.25s ease both;
+    }
+
+    @keyframes fadeAlert {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .status-alert.is-visible {
+      display: flex;
+    }
+
+    .status-alert.error {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .status-alert.success {
+      background-color: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .status-alert.info {
+      background-color: var(--info-bg);
+      border: 1px solid var(--info-border);
+      color: var(--info-text);
+    }
+
+    .status-alert-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       LOGIN FORM CONTROLS
+       ========================================================================== */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-200);
+    }
+
+    .input-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: rgba(5, 9, 22, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: var(--radius-md);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--purple-400);
+      background-color: rgba(9, 14, 34, 0.92);
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.18), 0 0 22px rgba(59, 130, 246, 0.16);
+    }
+
+    .input-shell.is-invalid {
+      border-color: #f87171;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+    }
+
+    .input-icon {
+      padding-left: 14px;
+      color: var(--blue-400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .text-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 13px 14px 13px 11px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-100);
+    }
+
+    .text-input::placeholder {
+      color: var(--text-500);
+    }
+
+    .password-toggle-btn {
+      padding: 0 14px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-400);
+      transition: color var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .password-toggle-btn:hover {
+      color: var(--purple-400);
+    }
+
+    .field-error-text {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--error-text);
+    }
+
+    .field-error-text.is-visible {
+      display: block;
+    }
+
+    .form-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text-300);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .remember-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--purple-500);
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .forgot-link-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-400);
+      transition: color var(--transition-fast);
+    }
+
+    .forgot-link-btn:hover {
+      color: var(--purple-400);
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      margin-top: 4px;
+      height: 52px;
+      width: 100%;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--blue-600) 0%, var(--purple-600) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: var(--shadow-btn);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(124, 58, 237, 0.48);
+      filter: brightness(1.06);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .security-footer-note {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      color: var(--text-400);
+    }
+
+    .security-footer-note svg {
+      color: var(--purple-400);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       SESSION VERIFICATION OVERLAY
+       ========================================================================== */
+    .session-check-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: var(--blue-400);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .session-check-bar.is-visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       FORGOT PASSWORD MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.76);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      transform: translateY(14px) scale(0.97);
+      transition: transform var(--transition-base);
+      position: relative;
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: var(--text-300);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close-btn:hover {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-100);
+      margin-bottom: 6px;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-400);
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADJUSTMENTS
+       ========================================================================== */
+    @media (min-width: 480px) {
+      .glass-card {
+        padding: 34px 32px;
+      }
+
+      .modal-card {
+        padding: 28px 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Lighting -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="glow-orb orb-blue"></div>
+    <div class="glow-orb orb-purple"></div>
+    <div class="glow-orb orb-cyan"></div>
+  </div>
+
+  <!-- Main Login Shell -->
+  <main class="login-shell">
+    <div class="top-brand-bar">
+      <div class="brand-chip">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name">RBR POLTI HOUSE</div>
+          <div class="brand-sub">Barisal, Bangladesh</div>
+        </div>
+      </div>
+
+      <a href="index.html" class="back-site-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to Website</span>
+      </a>
+    </div>
+
+    <section class="glass-card" aria-labelledby="adminLoginHeading">
+      <div class="card-header">
+        <div class="security-pill">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>Authorized Personnel Only</span>
+        </div>
+        <h1 id="adminLoginHeading" class="glow-heading">Admin Login</h1>
+        <p class="card-subtitle">Sign in with your verified RBR POLTI HOUSE Admin credentials</p>
+      </div>
+
+      <!-- Existing Session Check Indicator -->
+      <div id="sessionCheckBar" class="session-check-bar" role="status" aria-live="polite">
+        <span class="btn-spinner" style="width:15px;height:15px;border-width:2px;" aria-hidden="true"></span>
+        <span>Checking active Firebase Admin session...</span>
+      </div>
+
+      <!-- Status Alert Banner -->
+      <div id="statusAlert" class="status-alert" role="alert" aria-live="assertive">
+        <span id="statusAlertIcon" class="status-alert-icon" aria-hidden="true"></span>
+        <span id="statusAlertMessage"></span>
+      </div>
+
+      <!-- Admin Login Form -->
+      <form id="adminLoginForm" class="login-form" novalidate>
+        <!-- Admin Mobile Number -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="adminMobileInput" class="field-label">Admin Mobile Number</label>
+          </div>
+          <div id="mobileInputShell" class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </span>
+            <input
+              id="adminMobileInput"
+              class="text-input"
+              type="tel"
+              placeholder="Enter Admin Mobile Number"
+              autocomplete="username"
+              inputmode="tel"
+              required
+            />
+          </div>
+          <span id="mobileErrorText" class="field-error-text"></span>
+        </div>
+
+        <!-- Admin Password -->
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="adminPasswordInput" class="field-label">Admin Password</label>
+          </div>
+          <div id="passwordInputShell" class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input
+              id="adminPasswordInput"
+              class="text-input"
+              type="password"
+              placeholder="Enter Admin Password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              id="togglePasswordBtn"
+              class="password-toggle-btn"
+              type="button"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <span id="passwordErrorText" class="field-error-text"></span>
+        </div>
+
+        <!-- Remember Me & Forgot Password -->
+        <div class="form-options-row">
+          <label class="remember-label">
+            <input id="rememberMeCheckbox" class="remember-checkbox" type="checkbox" checked />
+            <span>Remember Me</span>
+          </label>
+          <button id="forgotPasswordBtn" class="forgot-link-btn" type="button">Forgot Password?</button>
+        </div>
+
+        <!-- Submit Button -->
+        <button id="loginSubmitBtn" class="submit-btn" type="submit">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+            <polyline points="10 17 15 12 10 7"></polyline>
+            <line x1="15" y1="12" x2="3" y2="12"></line>
+          </svg>
+          <span>Login to Admin Panel</span>
+        </button>
+      </form>
+
+      <div class="security-footer-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>
+          Protected by Firebase Authentication and real-time Admin UID verification. Unauthorized accounts are automatically signed out.
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <button id="closeForgotModalBtn" class="modal-close-btn" type="button" aria-label="Close password reset dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <h2 id="forgotModalTitle" class="modal-title">Reset Admin Password</h2>
+      <p class="modal-desc">
+        Enter the registered Admin mobile number to trigger a Firebase password reset request for the linked Admin account.
+      </p>
+
+      <div id="forgotAlert" class="status-alert" role="status" aria-live="polite">
+        <span id="forgotAlertMsg"></span>
+      </div>
+
+      <form id="forgotForm" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="forgotMobileInput" class="field-label">Admin Mobile Number</label>
+          <div class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </span>
+            <input
+              id="forgotMobileInput"
+              class="text-input"
+              type="tel"
+              placeholder="Enter Admin Mobile Number"
+              required
+            />
+          </div>
+        </div>
+
+        <button id="sendResetBtn" class="submit-btn" type="submit">
+          <span>Send Reset Request</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase & Authentication Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      get
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    /* ========================================================================
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       ======================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzuEN1_1t7bPIzL81kd_K2WzLlTPFYoiM",
+      authDomain: "seling-bet.firebaseapp.com",
+      databaseURL: "https://seling-bet-default-rtdb.firebaseio.com",
+      projectId: "seling-bet",
+      storageBucket: "seling-bet.firebasestorage.app",
+      messagingSenderId: "827946803825",
+      appId: "1:827946803825:web:384a99adccf01b4f0b31d0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
+    /* ========================================================================
+       2. IDENTIFIER MAPPING CONFIG (NO PASSWORDS OR SECRETS STORED HERE)
+       ======================================================================== */
+    const ADMIN_AUTH_DOMAIN = "rbrpoltihouse.admin";
+    const REMEMBERED_MOBILE_KEY = "rbr_admin_last_mobile_ui";
+
+    const state = {
+      isAuthenticating: false,
+      isPasswordVisible: false,
+      redirectScheduled: false
+    };
+
+    /* ========================================================================
+       3. DOM REFERENCES
+       ======================================================================== */
+    const dom = {
+      sessionCheckBar: document.getElementById("sessionCheckBar"),
+      statusAlert: document.getElementById("statusAlert"),
+      statusAlertIcon: document.getElementById("statusAlertIcon"),
+      statusAlertMessage: document.getElementById("statusAlertMessage"),
+
+      adminLoginForm: document.getElementById("adminLoginForm"),
+      adminMobileInput: document.getElementById("adminMobileInput"),
+      mobileInputShell: document.getElementById("mobileInputShell"),
+      mobileErrorText: document.getElementById("mobileErrorText"),
+
+      adminPasswordInput: document.getElementById("adminPasswordInput"),
+      passwordInputShell: document.getElementById("passwordInputShell"),
+      passwordErrorText: document.getElementById("passwordErrorText"),
+      togglePasswordBtn: document.getElementById("togglePasswordBtn"),
+      eyeIcon: document.getElementById("eyeIcon"),
+
+      rememberMeCheckbox: document.getElementById("rememberMeCheckbox"),
+      forgotPasswordBtn: document.getElementById("forgotPasswordBtn"),
+      loginSubmitBtn: document.getElementById("loginSubmitBtn"),
+
+      forgotModal: document.getElementById("forgotModal"),
+      closeForgotModalBtn: document.getElementById("closeForgotModalBtn"),
+      forgotForm: document.getElementById("forgotForm"),
+      forgotMobileInput: document.getElementById("forgotMobileInput"),
+      forgotAlert: document.getElementById("forgotAlert"),
+      forgotAlertMsg: document.getElementById("forgotAlertMsg"),
+      sendResetBtn: document.getElementById("sendResetBtn")
+    };
+
+    /* ========================================================================
+       4. VALIDATION & HELPER FUNCTIONS
+       ======================================================================== */
+    /**
+     * Normalizes Bangladesh mobile formats (+8801XXXXXXXXX, 8801XXXXXXXXX, 01XXXXXXXXX)
+     * into canonical 11-digit 01XXXXXXXXX. Returns null if invalid.
+     */
+    function normalizeBangladeshMobile(raw) {
+      const cleaned = String(raw || "").replace(/[\s\-()]/g, "");
+      const match = cleaned.match(/^(?:\+?88)?(01[3-9]\d{8})$/);
+      return match ? match[1] : null;
+    }
+
+    /**
+     * Maps an admin mobile number to its pre-configured Firebase Auth email identifier.
+     * Supports optional RTDB mapping at adminAuthMap/{mobile} (non-secret email only),
+     * falling back to deterministic identifier mapping.
+     */
+    async function resolveAdminAuthEmail(normalizedMobile) {
+      try {
+        const mapSnap = await get(ref(database, `adminAuthMap/${normalizedMobile}`));
+        if (mapSnap.exists()) {
+          const val = mapSnap.val();
+          if (typeof val === "string" && val.includes("@")) {
+            return val.trim();
+          }
+          if (val && typeof val === "object" && typeof val.email === "string" && val.email.includes("@")) {
+            return val.email.trim();
+          }
+        }
+      } catch (_readErr) {
+        // Fallback silently to deterministic domain mapping if lookup node is restricted
+      }
+      return `${normalizedMobile}@${ADMIN_AUTH_DOMAIN}`;
+    }
+
+    /**
+     * Verifies whether an authenticated Firebase Auth UID is explicitly authorized
+     * inside Firebase Realtime Database under admins/{uid}.
+     */
+    async function verifyAuthorizedAdminUid(uid, expectedMobile = "") {
+      if (!uid) return { authorized: false, reason: "Missing authentication UID." };
+
+      const adminRef = ref(database, `admins/${uid}`);
+      const snapshot = await get(adminRef);
+
+      if (!snapshot.exists()) {
+        return {
+          authorized: false,
+          reason: "Unauthorized Admin Account. This account does not have Admin privileges."
+        };
+      }
+
+      const record = snapshot.val();
+      const isActiveBoolean = record === true;
+      const isActiveObject =
+        record &&
+        typeof record === "object" &&
+        record.active !== false &&
+        (!record.role || String(record.role).toLowerCase() === "admin");
+
+      if (!isActiveBoolean && !isActiveObject) {
+        return {
+          authorized: false,
+          reason: "Unauthorized Admin Account. Admin access is disabled for this account."
+        };
+      }
+
+      // If the Admin record binds a specific mobile number, enforce exact match on login
+      if (
+        expectedMobile &&
+        record &&
+        typeof record === "object" &&
+        typeof record.mobile === "string" &&
+        record.mobile.trim()
+      ) {
+        const boundMobile = normalizeBangladeshMobile(record.mobile);
+        if (boundMobile && boundMobile !== expectedMobile) {
+          return {
+            authorized: false,
+            reason: "Incorrect mobile number for this Admin account."
+          };
+        }
+      }
+
+      return { authorized: true };
+    }
+
+    function createStatusIcon(type) {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "18");
+      svg.setAttribute("height", "18");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+
+      const addEl = (tag, attrs) => {
+        const el = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        svg.appendChild(el);
+      };
+
+      if (type === "success") {
+        addEl("path", { d: "M22 11.08V12a10 10 0 1 1-5.93-9.14" });
+        addEl("polyline", { points: "22 4 12 14.01 9 11.01" });
+      } else if (type === "info") {
+        addEl("circle", { cx: "12", cy: "12", r: "10" });
+        addEl("line", { x1: "12", y1: "16", x2: "12", y2: "12" });
+        addEl("line", { x1: "12", y1: "8", x2: "12.01", y2: "8" });
+      } else {
+        addEl("circle", { cx: "12", cy: "12", r: "10" });
+        addEl("line", { x1: "15", y1: "9", x2: "9", y2: "15" });
+        addEl("line", { x1: "9", y1: "9", x2: "15", y2: "15" });
+      }
+      return svg;
+    }
+
+    function showAlert(message, type = "error") {
+      dom.statusAlert.className = `status-alert is-visible ${type}`;
+      dom.statusAlertIcon.textContent = "";
+      dom.statusAlertIcon.appendChild(createStatusIcon(type));
+      dom.statusAlertMessage.textContent = message;
+    }
+
+    function clearAlert() {
+      dom.statusAlert.className = "status-alert";
+      dom.statusAlertIcon.textContent = "";
+      dom.statusAlertMessage.textContent = "";
+    }
+
+    function setFieldValidation(shellEl, errorEl, message) {
+      if (message) {
+        shellEl.classList.add("is-invalid");
+        errorEl.textContent = message;
+        errorEl.classList.add("is-visible");
+      } else {
+        shellEl.classList.remove("is-invalid");
+        errorEl.textContent = "";
+        errorEl.classList.remove("is-visible");
+      }
+    }
+
+    function validateLoginInputs() {
+      let valid = true;
+
+      const rawMobile = dom.adminMobileInput.value.trim();
+      const normalizedMobile = normalizeBangladeshMobile(rawMobile);
+      if (!rawMobile) {
+        setFieldValidation(
+          dom.mobileInputShell,
+          dom.mobileErrorText,
+          "Admin mobile number is required."
+        );
+        valid = false;
+      } else if (!normalizedMobile) {
+        setFieldValidation(
+          dom.mobileInputShell,
+          dom.mobileErrorText,
+          "Enter a valid Bangladesh mobile number (e.g. 01XXXXXXXXX)."
+        );
+        valid = false;
+      } else {
+        setFieldValidation(dom.mobileInputShell, dom.mobileErrorText, "");
+      }
+
+      const password = dom.adminPasswordInput.value;
+      if (!password || password.trim().length === 0) {
+        setFieldValidation(
+          dom.passwordInputShell,
+          dom.passwordErrorText,
+          "Admin password is required."
+        );
+        valid = false;
+      } else {
+        setFieldValidation(dom.passwordInputShell, dom.passwordErrorText, "");
+      }
+
+      return {
+        valid,
+        normalizedMobile,
+        password
+      };
+    }
+
+    function setLoginLoading(loading) {
+      state.isAuthenticating = loading;
+      dom.loginSubmitBtn.disabled = loading;
+      dom.adminMobileInput.disabled = loading;
+      dom.adminPasswordInput.disabled = loading;
+      dom.togglePasswordBtn.disabled = loading;
+
+      dom.loginSubmitBtn.textContent = "";
+      if (loading) {
+        const spinner = document.createElement("span");
+        spinner.className = "btn-spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = "Verifying Admin Credentials...";
+        dom.loginSubmitBtn.appendChild(spinner);
+        dom.loginSubmitBtn.appendChild(label);
+      } else {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("width", "18");
+        svg.setAttribute("height", "18");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "2.3");
+        svg.setAttribute("aria-hidden", "true");
+        const p = document.createElementNS(ns, "path");
+        p.setAttribute("d", "M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4");
+        const poly = document.createElementNS(ns, "polyline");
+        poly.setAttribute("points", "10 17 15 12 10 7");
+        const line = document.createElementNS(ns, "line");
+        line.setAttribute("x1", "15");
+        line.setAttribute("y1", "12");
+        line.setAttribute("x2", "3");
+        line.setAttribute("y2", "12");
+        svg.appendChild(p);
+        svg.appendChild(poly);
+        svg.appendChild(line);
+
+        const span = document.createElement("span");
+        span.textContent = "Login to Admin Panel";
+        dom.loginSubmitBtn.appendChild(svg);
+        dom.loginSubmitBtn.appendChild(span);
+      }
+    }
+
+    function redirectToAdminDashboard() {
+      if (state.redirectScheduled) return;
+      state.redirectScheduled = true;
+      showAlert("Admin verified successfully! Redirecting to Admin Dashboard...", "success");
+      window.setTimeout(() => {
+        window.location.replace("admin.html");
+      }, 650);
+    }
+
+    function mapFirebaseAuthError(error) {
+      const code = error && error.code ? error.code : "";
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+          return "Incorrect mobile number or password. Please verify both credentials.";
+        case "auth/user-not-found":
+          return "Incorrect mobile number. No matching Admin account found.";
+        case "auth/invalid-email":
+          return "Invalid Admin identifier mapping configuration.";
+        case "auth/user-disabled":
+          return "This Admin account has been disabled in Firebase Authentication.";
+        case "auth/too-many-requests":
+          return "Too many failed login attempts. Please wait a few minutes and try again.";
+        case "auth/network-request-failed":
+          return "Network connection error. Please check your internet connection.";
+        default:
+          return error && error.message
+            ? `Authentication failed: ${error.message}`
+            : "Authentication failed. Please try again.";
+      }
+    }
+
+    /* ========================================================================
+       5. LOGIN SUBMISSION & FIREBASE SESSION HANDLERS
+       ======================================================================== */
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      if (state.isAuthenticating || state.redirectScheduled) return;
+
+      clearAlert();
+
+      if (!navigator.onLine) {
+        showAlert("Network connection error. Please reconnect to the internet and try again.", "error");
+        return;
+      }
+
+      const validation = validateLoginInputs();
+      if (!validation.valid) {
+        showAlert("Please provide both a valid Admin mobile number and password.", "error");
+        return;
+      }
+
+      setLoginLoading(true);
+
+      try {
+        // Apply Remember Me using Firebase Auth Persistence (never localStorage auth bypass)
+        const persistenceMode = dom.rememberMeCheckbox.checked
+          ? browserLocalPersistence
+          : browserSessionPersistence;
+        await setPersistence(auth, persistenceMode);
+
+        // Save UI-only mobile convenience value if Remember Me is enabled
+        try {
+          if (dom.rememberMeCheckbox.checked) {
+            localStorage.setItem(REMEMBERED_MOBILE_KEY, validation.normalizedMobile);
+          } else {
+            localStorage.removeItem(REMEMBERED_MOBILE_KEY);
+          }
+        } catch (_storageErr) {
+          // Ignore storage restrictions safely
+        }
+
+        // Resolve mobile number -> mapped Firebase Auth email
+        const mappedEmail = await resolveAdminAuthEmail(validation.normalizedMobile);
+
+        // Authenticate via Firebase Auth
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          mappedEmail,
+          validation.password
+        );
+
+        // Verify authenticated UID against RTDB admins/{uid}
+        const verification = await verifyAuthorizedAdminUid(
+          credential.user.uid,
+          validation.normalizedMobile
+        );
+
+        if (!verification.authorized) {
+          await signOut(auth);
+          showAlert(verification.reason, "error");
+          return;
+        }
+
+        redirectToAdminDashboard();
+      } catch (err) {
+        // Ensure any partially authenticated unauthorized session is cleared
+        if (auth.currentUser) {
+          try {
+            await signOut(auth);
+          } catch (_signOutErr) {
+            // Ignore cleanup sign-out error
+          }
+        }
+        showAlert(mapFirebaseAuthError(err), "error");
+      } finally {
+        if (!state.redirectScheduled) {
+          setLoginLoading(false);
+        }
+      }
+    }
+
+    function initAuthSessionMonitor() {
+      dom.sessionCheckBar.classList.add("is-visible");
+
+      onAuthStateChanged(auth, async (user) => {
+        // Do not interfere while login button handler is actively verifying
+        if (state.isAuthenticating || state.redirectScheduled) {
+          dom.sessionCheckBar.classList.remove("is-visible");
+          return;
+        }
+
+        if (!user) {
+          dom.sessionCheckBar.classList.remove("is-visible");
+          return;
+        }
+
+        try {
+          const verification = await verifyAuthorizedAdminUid(user.uid);
+          if (verification.authorized) {
+            dom.sessionCheckBar.classList.remove("is-visible");
+            redirectToAdminDashboard();
+          } else {
+            await signOut(auth);
+            dom.sessionCheckBar.classList.remove("is-visible");
+            showAlert(
+              "Previous session was not an authorized Admin account and has been signed out.",
+              "info"
+            );
+          }
+        } catch (_err) {
+          await signOut(auth);
+          dom.sessionCheckBar.classList.remove("is-visible");
+        }
+      });
+    }
+
+    /* ========================================================================
+       6. PASSWORD VISIBILITY & FORGOT PASSWORD MODAL
+       ======================================================================== */
+    function togglePasswordVisibility() {
+      state.isPasswordVisible = !state.isPasswordVisible;
+      dom.adminPasswordInput.type = state.isPasswordVisible ? "text" : "password";
+      dom.togglePasswordBtn.setAttribute(
+        "aria-label",
+        state.isPasswordVisible ? "Hide password" : "Show password"
+      );
+      dom.togglePasswordBtn.setAttribute("aria-pressed", String(state.isPasswordVisible));
+
+      dom.eyeIcon.textContent = "";
+      const ns = "http://www.w3.org/2000/svg";
+      const add = (tag, attrs) => {
+        const el = document.createElementNS(ns, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        dom.eyeIcon.appendChild(el);
+      };
+
+      if (state.isPasswordVisible) {
+        add("path", { d: "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" });
+        add("path", { d: "M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" });
+        add("line", { x1: "1", y1: "1", x2: "23", y2: "23" });
+      } else {
+        add("path", { d: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" });
+        add("circle", { cx: "12", cy: "12", r: "3" });
+      }
+    }
+
+    function openForgotModal() {
+      dom.forgotAlert.className = "status-alert";
+      dom.forgotAlertMsg.textContent = "";
+      dom.forgotMobileInput.value = dom.adminMobileInput.value.trim();
+      dom.forgotModal.classList.add("is-open");
+      dom.forgotModal.setAttribute("aria-hidden", "false");
+      window.setTimeout(() => dom.forgotMobileInput.focus(), 140);
+    }
+
+    function closeForgotModal() {
+      dom.forgotModal.classList.remove("is-open");
+      dom.forgotModal.setAttribute("aria-hidden", "true");
+    }
+
+    async function handleForgotPasswordSubmit(event) {
+      event.preventDefault();
+      const normalized = normalizeBangladeshMobile(dom.forgotMobileInput.value);
+      if (!normalized) {
+        dom.forgotAlert.className = "status-alert is-visible error";
+        dom.forgotAlertMsg.textContent = "Please enter a valid Bangladesh mobile number.";
+        return;
+      }
+
+      dom.sendResetBtn.disabled = true;
+      dom.sendResetBtn.textContent = "Processing...";
+
+      try {
+        const mappedEmail = await resolveAdminAuthEmail(normalized);
+        await sendPasswordResetEmail(auth, mappedEmail);
+        dom.forgotAlert.className = "status-alert is-visible success";
+        dom.forgotAlertMsg.textContent =
+          "Password reset instructions have been triggered for the linked Firebase Admin account. If your account uses an internal alias email, update the password directly in Firebase Console.";
+      } catch (err) {
+        dom.forgotAlert.className = "status-alert is-visible info";
+        dom.forgotAlertMsg.textContent =
+          err && err.code === "auth/user-not-found"
+            ? "No Admin account found for this mobile number."
+            : "If your Admin Firebase Auth account uses a non-routable identifier email, please reset the password via Firebase Console > Authentication.";
+      } finally {
+        dom.sendResetBtn.disabled = false;
+        dom.sendResetBtn.textContent = "Send Reset Request";
+      }
+    }
+
+    /* ========================================================================
+       7. INITIALIZATION
+       ======================================================================== */
+    function initPage() {
+      // Restore remembered mobile input if previously saved (UI convenience only)
+      try {
+        const savedMobile = localStorage.getItem(REMEMBERED_MOBILE_KEY);
+        if (savedMobile && normalizeBangladeshMobile(savedMobile)) {
+          dom.adminMobileInput.value = savedMobile;
+        }
+      } catch (_err) {
+        // Ignore storage errors safely
+      }
+
+      dom.adminLoginForm.addEventListener("submit", handleAdminLogin);
+      dom.togglePasswordBtn.addEventListener("click", togglePasswordVisibility);
+
+      dom.adminMobileInput.addEventListener("input", () => {
+        if (dom.mobileInputShell.classList.contains("is-invalid")) {
+          validateLoginInputs();
+        }
+      });
+
+      dom.adminPasswordInput.addEventListener("input", () => {
+        if (dom.passwordInputShell.classList.contains("is-invalid")) {
+          validateLoginInputs();
+        }
+      });
+
+      dom.forgotPasswordBtn.addEventListener("click", openForgotModal);
+      dom.closeForgotModalBtn.addEventListener("click", closeForgotModal);
+      dom.forgotModal.addEventListener("click", (e) => {
+        if (e.target === dom.forgotModal) closeForgotModal();
+      });
+      dom.forgotForm.addEventListener("submit", handleForgotPasswordSubmit);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && dom.forgotModal.classList.contains("is-open")) {
+          closeForgotModal();
+        }
+      });
+
+      initAuthSessionMonitor();
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
