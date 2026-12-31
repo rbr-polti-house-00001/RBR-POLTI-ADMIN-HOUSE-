@@ -792,7 +792,6 @@
     </section>
   </main>
 
-  <!-- Forgot Password Modal -->
   <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" aria-hidden="true">
     <div class="modal-card">
       <button id="closeForgotModalBtn" class="modal-close-btn" type="button" aria-label="Close password reset dialog">
@@ -804,7 +803,7 @@
 
       <h2 id="forgotModalTitle" class="modal-title">Reset Admin Password</h2>
       <p class="modal-desc">
-        Enter the registered Admin mobile number to trigger a Firebase password reset request for the linked Admin account.
+        Enter the registered Admin mobile number to receive a Firebase password reset email on the linked Admin account.
       </p>
 
       <div id="forgotAlert" class="status-alert" role="status" aria-live="polite">
@@ -832,7 +831,7 @@
         </div>
 
         <button id="sendResetBtn" class="submit-btn" type="submit">
-          <span>Send Reset Request</span>
+          <span>Send Reset Email</span>
         </button>
       </form>
     </div>
@@ -870,7 +869,10 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
-    const ADMIN_AUTH_DOMAIN = "rbrpoltihouse.admin";
+    // Non-secret mobile-to-Firebase-Auth-email identifier mapping (no passwords stored here)
+    const ADMIN_IDENTIFIER_MAP = {
+      "01354782601": "rafsanraja030@gmail.com"
+    };
     const REMEMBERED_MOBILE_KEY = "rbr_admin_last_mobile_ui";
 
     const state = {
@@ -916,6 +918,7 @@
     }
 
     async function resolveAdminAuthEmail(normalizedMobile) {
+      // 1. Check optional dynamic mapping in RTDB first
       try {
         const mapSnap = await get(ref(database, `adminAuthMap/${normalizedMobile}`));
         if (mapSnap.exists()) {
@@ -927,57 +930,73 @@
             return val.email.trim();
           }
         }
-      } catch (readErr) {
-        console.info("adminAuthMap lookup skipped:", readErr?.code || readErr?.message);
+      } catch (_readErr) {
+        // Ignore if adminAuthMap is not used or restricted
       }
-      return `${normalizedMobile}@${ADMIN_AUTH_DOMAIN}`;
+
+      // 2. Use pre-configured non-secret mobile-to-email identifier map
+      if (ADMIN_IDENTIFIER_MAP[normalizedMobile]) {
+        return ADMIN_IDENTIFIER_MAP[normalizedMobile];
+      }
+
+      return null;
     }
 
     async function verifyAuthorizedAdminUid(uid, expectedMobile = "") {
       if (!uid) return { authorized: false, reason: "Missing authentication UID." };
 
-      const adminRef = ref(database, `admins/${uid}`);
-      const snapshot = await get(adminRef);
+      try {
+        const adminRef = ref(database, `admins/${uid}`);
+        const snapshot = await get(adminRef);
 
-      if (!snapshot.exists()) {
-        return {
-          authorized: false,
-          reason: "Unauthorized Admin Account. This account does not have Admin privileges."
-        };
-      }
-
-      const record = snapshot.val();
-      const isActiveBoolean = record === true;
-      const isActiveObject =
-        record &&
-        typeof record === "object" &&
-        record.active !== false &&
-        (!record.role || String(record.role).toLowerCase() === "admin");
-
-      if (!isActiveBoolean && !isActiveObject) {
-        return {
-          authorized: false,
-          reason: "Unauthorized Admin Account. Admin access is disabled for this account."
-        };
-      }
-
-      if (
-        expectedMobile &&
-        record &&
-        typeof record === "object" &&
-        typeof record.mobile === "string" &&
-        record.mobile.trim()
-      ) {
-        const boundMobile = normalizeBangladeshMobile(record.mobile);
-        if (boundMobile && boundMobile !== expectedMobile) {
+        if (!snapshot.exists()) {
           return {
             authorized: false,
-            reason: "Incorrect mobile number for this Admin account."
+            reason: `Unauthorized Admin Account. Add UID "${uid}" under admins/ in Firebase Realtime Database.`
           };
         }
-      }
 
-      return { authorized: true };
+        const record = snapshot.val();
+        const isActiveBoolean = record === true;
+        const isActiveObject =
+          record &&
+          typeof record === "object" &&
+          record.active !== false &&
+          (!record.role || String(record.role).toLowerCase() === "admin");
+
+        if (!isActiveBoolean && !isActiveObject) {
+          return {
+            authorized: false,
+            reason: "Unauthorized Admin Account. Admin access is disabled for this account."
+          };
+        }
+
+        if (
+          expectedMobile &&
+          record &&
+          typeof record === "object" &&
+          typeof record.mobile === "string" &&
+          record.mobile.trim()
+        ) {
+          const boundMobile = normalizeBangladeshMobile(record.mobile);
+          if (boundMobile && boundMobile !== expectedMobile) {
+            return {
+              authorized: false,
+              reason: "Incorrect mobile number for this Admin account."
+            };
+          }
+        }
+
+        return { authorized: true };
+      } catch (err) {
+        return {
+          authorized: false,
+          reason:
+            err && err.message && err.message.toLowerCase().includes("permission")
+              ? "Realtime Database rules blocked reading admins/$uid. Ensure rules allow auth.uid === $uid to read admins/$uid."
+              : "Could not verify Admin UID in Firebase Realtime Database."
+        };
+      }
     }
 
     function createStatusIcon(type) {
@@ -1140,9 +1159,9 @@
       switch (code) {
         case "auth/invalid-credential":
         case "auth/wrong-password":
-          return "Incorrect mobile number or password. Verify that the mapped Admin account exists in Firebase Authentication.";
+          return "Incorrect mobile number or password. Please verify both credentials.";
         case "auth/user-not-found":
-          return "Incorrect mobile number. No matching Admin account found in Firebase Authentication.";
+          return "Incorrect mobile number. No matching Admin account found.";
         case "auth/invalid-email":
           return "Invalid Admin identifier mapping configuration.";
         case "auth/user-disabled":
@@ -1194,7 +1213,10 @@
         }
 
         const mappedEmail = await resolveAdminAuthEmail(validation.normalizedMobile);
-        console.info("Authenticating mapped Admin identifier:", mappedEmail);
+        if (!mappedEmail) {
+          showAlert("Incorrect mobile number. This mobile number is not registered for Admin access.", "error");
+          return;
+        }
 
         const credential = await signInWithEmailAndPassword(
           auth,
@@ -1215,7 +1237,6 @@
 
         redirectToAdminDashboard();
       } catch (err) {
-        console.warn("Firebase Admin Login Error:", err?.code, err?.message);
         if (auth.currentUser) {
           try {
             await signOut(auth);
@@ -1253,10 +1274,7 @@
           } else {
             await signOut(auth);
             dom.sessionCheckBar.classList.remove("is-visible");
-            showAlert(
-              "Previous session was not an authorized Admin account and has been signed out.",
-              "info"
-            );
+            showAlert(verification.reason || "Previous session was not an authorized Admin account and has been signed out.", "info");
           }
         } catch (_err) {
           await signOut(auth);
@@ -1316,23 +1334,25 @@
       }
 
       dom.sendResetBtn.disabled = true;
-      dom.sendResetBtn.textContent = "Processing...";
+      dom.sendResetBtn.textContent = "Sending...";
 
       try {
         const mappedEmail = await resolveAdminAuthEmail(normalized);
+        if (!mappedEmail) {
+          dom.forgotAlert.className = "status-alert is-visible error";
+          dom.forgotAlertMsg.textContent = "No Admin account is linked to this mobile number.";
+          return;
+        }
         await sendPasswordResetEmail(auth, mappedEmail);
         dom.forgotAlert.className = "status-alert is-visible success";
-        dom.forgotAlertMsg.textContent =
-          "Password reset instructions have been triggered for the linked Firebase Admin account. If your account uses an internal alias email, update the password directly in Firebase Console.";
+        dom.forgotAlertMsg.textContent = `Password reset email sent to ${mappedEmail}. Please check your inbox/spam folder.`;
       } catch (err) {
-        dom.forgotAlert.className = "status-alert is-visible info";
+        dom.forgotAlert.className = "status-alert is-visible error";
         dom.forgotAlertMsg.textContent =
-          err && err.code === "auth/user-not-found"
-            ? "No Admin account found for this mobile number."
-            : "If your Admin Firebase Auth account uses a non-routable identifier email, please reset the password via Firebase Console > Authentication.";
+          err && err.message ? err.message : "Could not send password reset email.";
       } finally {
         dom.sendResetBtn.disabled = false;
-        dom.sendResetBtn.textContent = "Send Reset Request";
+        dom.sendResetBtn.textContent = "Send Reset Email";
       }
     }
 
