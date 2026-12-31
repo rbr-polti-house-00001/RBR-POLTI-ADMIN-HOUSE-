@@ -106,6 +106,17 @@
       outline-offset: 2px;
     }
 
+    /* Fix yellow browser autofill background on dark glass inputs */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #080d20 inset !important;
+      -webkit-text-fill-color: #f8fafc !important;
+      caret-color: #f8fafc;
+      transition: background-color 9999s ease-in-out 0s;
+    }
+
     .ambient-canvas {
       position: fixed;
       inset: 0;
@@ -388,6 +399,7 @@
       background-color: rgba(5, 9, 22, 0.72);
       border: 1.5px solid rgba(148, 163, 184, 0.22);
       border-radius: var(--radius-md);
+      overflow: hidden;
       transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
     }
 
@@ -692,7 +704,7 @@
           <span>Authorized Personnel Only</span>
         </div>
         <h1 id="adminLoginHeading" class="glow-heading">Admin Login</h1>
-        <p class="card-subtitle">Sign in with your verified RBR POLTI HOUSE Admin credentials</p>
+        <p class="card-subtitle">Sign in with your RBR POLTI HOUSE Admin Gmail &amp; Password</p>
       </div>
 
       <div id="sessionCheckBar" class="session-check-bar" role="status" aria-live="polite">
@@ -706,28 +718,30 @@
       </div>
 
       <form id="adminLoginForm" class="login-form" novalidate>
+        <!-- Admin Gmail Address -->
         <div class="field-group">
-          <label for="adminMobileInput" class="field-label">Admin Mobile Number</label>
-          <div id="mobileInputShell" class="input-shell">
+          <label for="adminEmailInput" class="field-label">Admin Gmail Address</label>
+          <div id="emailInputShell" class="input-shell">
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
             </span>
             <input
-              id="adminMobileInput"
+              id="adminEmailInput"
               class="text-input"
-              type="tel"
-              placeholder="Enter Admin Mobile Number"
-              autocomplete="username"
-              inputmode="tel"
+              type="email"
+              placeholder="Enter Admin Gmail Address"
+              autocomplete="email"
+              inputmode="email"
               required
             />
           </div>
-          <span id="mobileErrorText" class="field-error-text"></span>
+          <span id="emailErrorText" class="field-error-text"></span>
         </div>
 
+        <!-- Admin Password -->
         <div class="field-group">
           <label for="adminPasswordInput" class="field-label">Admin Password</label>
           <div id="passwordInputShell" class="input-shell">
@@ -786,12 +800,13 @@
           <line x1="12" y1="8" x2="12.01" y2="8"></line>
         </svg>
         <span>
-          Protected by Firebase Authentication and real-time Admin UID verification. Unauthorized accounts are automatically signed out.
+          Authenticated Admin accounts are automatically synced with Firebase Realtime Database. Unauthorized accounts are signed out immediately.
         </span>
       </div>
     </section>
   </main>
 
+  <!-- Forgot Password Modal -->
   <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" aria-hidden="true">
     <div class="modal-card">
       <button id="closeForgotModalBtn" class="modal-close-btn" type="button" aria-label="Close password reset dialog">
@@ -803,7 +818,7 @@
 
       <h2 id="forgotModalTitle" class="modal-title">Reset Admin Password</h2>
       <p class="modal-desc">
-        Enter the registered Admin mobile number to receive a Firebase password reset email on the linked Admin account.
+        Enter your Admin Gmail address to receive a Firebase password reset link in your inbox.
       </p>
 
       <div id="forgotAlert" class="status-alert" role="status" aria-live="polite">
@@ -812,19 +827,19 @@
 
       <form id="forgotForm" class="login-form" novalidate>
         <div class="field-group">
-          <label for="forgotMobileInput" class="field-label">Admin Mobile Number</label>
+          <label for="forgotEmailInput" class="field-label">Admin Gmail Address</label>
           <div class="input-shell">
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
             </span>
             <input
-              id="forgotMobileInput"
+              id="forgotEmailInput"
               class="text-input"
-              type="tel"
-              placeholder="Enter Admin Mobile Number"
+              type="email"
+              placeholder="Enter Admin Gmail Address"
               required
             />
           </div>
@@ -852,9 +867,14 @@
     import {
       getDatabase,
       ref,
-      get
+      get,
+      set,
+      serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
+    /* ========================================================================
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       ======================================================================== */
     const firebaseConfig = {
       apiKey: "AIzaSyCzuEN1_1t7bPIzL81kd_K2WzLlTPFYoiM",
       authDomain: "seling-bet.firebaseapp.com",
@@ -869,11 +889,11 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
-    // Non-secret mobile-to-Firebase-Auth-email identifier mapping (no passwords stored here)
-    const ADMIN_IDENTIFIER_MAP = {
-      "01354782601": "rafsanraja030@gmail.com"
-    };
-    const REMEMBERED_MOBILE_KEY = "rbr_admin_last_mobile_ui";
+    /* ========================================================================
+       2. AUTHORIZED ADMIN EMAIL ALLOWLIST (NO PASSWORDS STORED HERE)
+       ======================================================================== */
+    const AUTHORIZED_ADMIN_EMAILS = ["rafsanraja030@gmail.com"];
+    const REMEMBERED_EMAIL_KEY = "rbr_admin_last_email_ui";
 
     const state = {
       isAuthenticating: false,
@@ -888,9 +908,9 @@
       statusAlertMessage: document.getElementById("statusAlertMessage"),
 
       adminLoginForm: document.getElementById("adminLoginForm"),
-      adminMobileInput: document.getElementById("adminMobileInput"),
-      mobileInputShell: document.getElementById("mobileInputShell"),
-      mobileErrorText: document.getElementById("mobileErrorText"),
+      adminEmailInput: document.getElementById("adminEmailInput"),
+      emailInputShell: document.getElementById("emailInputShell"),
+      emailErrorText: document.getElementById("emailErrorText"),
 
       adminPasswordInput: document.getElementById("adminPasswordInput"),
       passwordInputShell: document.getElementById("passwordInputShell"),
@@ -905,96 +925,94 @@
       forgotModal: document.getElementById("forgotModal"),
       closeForgotModalBtn: document.getElementById("closeForgotModalBtn"),
       forgotForm: document.getElementById("forgotForm"),
-      forgotMobileInput: document.getElementById("forgotMobileInput"),
+      forgotEmailInput: document.getElementById("forgotEmailInput"),
       forgotAlert: document.getElementById("forgotAlert"),
       forgotAlertMsg: document.getElementById("forgotAlertMsg"),
       sendResetBtn: document.getElementById("sendResetBtn")
     };
 
-    function normalizeBangladeshMobile(raw) {
-      const cleaned = String(raw || "").replace(/[\s\-()]/g, "");
-      const match = cleaned.match(/^(?:\+?88)?(01[3-9]\d{8})$/);
-      return match ? match[1] : null;
+    /* ========================================================================
+       3. VALIDATION & ADMIN REALTIME DATABASE AUTO-PROVISIONING
+       ======================================================================== */
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
     }
 
-    async function resolveAdminAuthEmail(normalizedMobile) {
-      // 1. Check optional dynamic mapping in RTDB first
-      try {
-        const mapSnap = await get(ref(database, `adminAuthMap/${normalizedMobile}`));
-        if (mapSnap.exists()) {
-          const val = mapSnap.val();
-          if (typeof val === "string" && val.includes("@")) {
-            return val.trim();
-          }
-          if (val && typeof val === "object" && typeof val.email === "string" && val.email.includes("@")) {
-            return val.email.trim();
-          }
-        }
-      } catch (_readErr) {
-        // Ignore if adminAuthMap is not used or restricted
-      }
-
-      // 2. Use pre-configured non-secret mobile-to-email identifier map
-      if (ADMIN_IDENTIFIER_MAP[normalizedMobile]) {
-        return ADMIN_IDENTIFIER_MAP[normalizedMobile];
-      }
-
-      return null;
+    function isAuthorizedBootstrapEmail(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      return AUTHORIZED_ADMIN_EMAILS.includes(clean);
     }
 
-    async function verifyAuthorizedAdminUid(uid, expectedMobile = "") {
-      if (!uid) return { authorized: false, reason: "Missing authentication UID." };
+    /**
+     * Checks admins/{uid} in Firebase Realtime Database.
+     * If missing and the authenticated user's email is in AUTHORIZED_ADMIN_EMAILS,
+     * automatically creates admins/{uid} in Realtime Database so no manual DB edit is needed.
+     */
+    async function ensureAndVerifyAdminInDatabase(user) {
+      if (!user || !user.uid) {
+        return { authorized: false, reason: "Missing Firebase authentication UID." };
+      }
+
+      const adminRef = ref(database, `admins/${user.uid}`);
 
       try {
-        const adminRef = ref(database, `admins/${uid}`);
         const snapshot = await get(adminRef);
 
-        if (!snapshot.exists()) {
-          return {
-            authorized: false,
-            reason: `Unauthorized Admin Account. Add UID "${uid}" under admins/ in Firebase Realtime Database.`
-          };
-        }
+        if (snapshot.exists()) {
+          const record = snapshot.val();
+          const isActiveBool = record === true;
+          const isActiveObj =
+            record &&
+            typeof record === "object" &&
+            record.active !== false &&
+            (!record.role || String(record.role).toLowerCase() === "admin");
 
-        const record = snapshot.val();
-        const isActiveBoolean = record === true;
-        const isActiveObject =
-          record &&
-          typeof record === "object" &&
-          record.active !== false &&
-          (!record.role || String(record.role).toLowerCase() === "admin");
+          if (isActiveBool || isActiveObj) {
+            return { authorized: true, autoCreated: false };
+          }
 
-        if (!isActiveBoolean && !isActiveObject) {
           return {
             authorized: false,
             reason: "Unauthorized Admin Account. Admin access is disabled for this account."
           };
         }
 
-        if (
-          expectedMobile &&
-          record &&
-          typeof record === "object" &&
-          typeof record.mobile === "string" &&
-          record.mobile.trim()
-        ) {
-          const boundMobile = normalizeBangladeshMobile(record.mobile);
-          if (boundMobile && boundMobile !== expectedMobile) {
-            return {
-              authorized: false,
-              reason: "Incorrect mobile number for this Admin account."
-            };
-          }
+        // Record does not exist yet in Realtime Database: auto-create ONLY for authorized Admin Gmail
+        if (!isAuthorizedBootstrapEmail(user.email)) {
+          return {
+            authorized: false,
+            reason: "Unauthorized Admin Account. Normal accounts cannot access the Admin Panel."
+          };
         }
 
-        return { authorized: true };
+        await set(adminRef, {
+          active: true,
+          role: "admin",
+          email: user.email,
+          createdAt: serverTimestamp()
+        });
+
+        // Confirm record now exists in RTDB
+        const verifySnap = await get(adminRef);
+        if (!verifySnap.exists()) {
+          return {
+            authorized: false,
+            reason: "Could not verify newly created Admin record in Realtime Database."
+          };
+        }
+
+        return { authorized: true, autoCreated: true };
       } catch (err) {
+        const msg = err && err.message ? err.message : "";
+        if (msg.toLowerCase().includes("permission")) {
+          return {
+            authorized: false,
+            reason: "Firebase Realtime Database Rules blocked Admin verification/creation."
+          };
+        }
         return {
           authorized: false,
-          reason:
-            err && err.message && err.message.toLowerCase().includes("permission")
-              ? "Realtime Database rules blocked reading admins/$uid. Ensure rules allow auth.uid === $uid to read admins/$uid."
-              : "Could not verify Admin UID in Firebase Realtime Database."
+          reason: msg || "Failed to verify Admin account in Firebase Realtime Database."
         };
       }
     }
@@ -1060,24 +1078,23 @@
     function validateLoginInputs() {
       let valid = true;
 
-      const rawMobile = dom.adminMobileInput.value.trim();
-      const normalizedMobile = normalizeBangladeshMobile(rawMobile);
-      if (!rawMobile) {
+      const email = dom.adminEmailInput.value.trim();
+      if (!email) {
         setFieldValidation(
-          dom.mobileInputShell,
-          dom.mobileErrorText,
-          "Admin mobile number is required."
+          dom.emailInputShell,
+          dom.emailErrorText,
+          "Admin Gmail address is required."
         );
         valid = false;
-      } else if (!normalizedMobile) {
+      } else if (!isValidEmail(email)) {
         setFieldValidation(
-          dom.mobileInputShell,
-          dom.mobileErrorText,
-          "Enter a valid Bangladesh mobile number (e.g. 01XXXXXXXXX)."
+          dom.emailInputShell,
+          dom.emailErrorText,
+          "Enter a valid Gmail address (e.g. name@gmail.com)."
         );
         valid = false;
       } else {
-        setFieldValidation(dom.mobileInputShell, dom.mobileErrorText, "");
+        setFieldValidation(dom.emailInputShell, dom.emailErrorText, "");
       }
 
       const password = dom.adminPasswordInput.value;
@@ -1094,7 +1111,7 @@
 
       return {
         valid,
-        normalizedMobile,
+        email: email.toLowerCase(),
         password
       };
     }
@@ -1102,7 +1119,7 @@
     function setLoginLoading(loading) {
       state.isAuthenticating = loading;
       dom.loginSubmitBtn.disabled = loading;
-      dom.adminMobileInput.disabled = loading;
+      dom.adminEmailInput.disabled = loading;
       dom.adminPasswordInput.disabled = loading;
       dom.togglePasswordBtn.disabled = loading;
 
@@ -1112,7 +1129,7 @@
         spinner.className = "btn-spinner";
         spinner.setAttribute("aria-hidden", "true");
         const label = document.createElement("span");
-        label.textContent = "Verifying Admin Credentials...";
+        label.textContent = "Authenticating & Syncing Database...";
         dom.loginSubmitBtn.appendChild(spinner);
         dom.loginSubmitBtn.appendChild(label);
       } else {
@@ -1145,10 +1162,15 @@
       }
     }
 
-    function redirectToAdminDashboard() {
+    function redirectToAdminDashboard(autoCreated = false) {
       if (state.redirectScheduled) return;
       state.redirectScheduled = true;
-      showAlert("Admin verified successfully! Redirecting to Admin Dashboard...", "success");
+      showAlert(
+        autoCreated
+          ? "Admin account created in Realtime Database! Redirecting to Admin Dashboard..."
+          : "Admin verified! Redirecting to Admin Dashboard...",
+        "success"
+      );
       window.setTimeout(() => {
         window.location.replace("admin.html");
       }, 650);
@@ -1159,11 +1181,11 @@
       switch (code) {
         case "auth/invalid-credential":
         case "auth/wrong-password":
-          return "Incorrect mobile number or password. Please verify both credentials.";
+          return "Incorrect Gmail address or password. Please verify both credentials.";
         case "auth/user-not-found":
-          return "Incorrect mobile number. No matching Admin account found.";
+          return "No Admin account found for this Gmail address.";
         case "auth/invalid-email":
-          return "Invalid Admin identifier mapping configuration.";
+          return "Please enter a valid Gmail address.";
         case "auth/user-disabled":
           return "This Admin account has been disabled in Firebase Authentication.";
         case "auth/too-many-requests":
@@ -1177,6 +1199,9 @@
       }
     }
 
+    /* ========================================================================
+       4. LOGIN & SESSION HANDLERS
+       ======================================================================== */
     async function handleAdminLogin(event) {
       event.preventDefault();
       if (state.isAuthenticating || state.redirectScheduled) return;
@@ -1190,7 +1215,7 @@
 
       const validation = validateLoginInputs();
       if (!validation.valid) {
-        showAlert("Please provide both a valid Admin mobile number and password.", "error");
+        showAlert("Please provide both a valid Admin Gmail address and password.", "error");
         return;
       }
 
@@ -1204,30 +1229,21 @@
 
         try {
           if (dom.rememberMeCheckbox.checked) {
-            localStorage.setItem(REMEMBERED_MOBILE_KEY, validation.normalizedMobile);
+            localStorage.setItem(REMEMBERED_EMAIL_KEY, validation.email);
           } else {
-            localStorage.removeItem(REMEMBERED_MOBILE_KEY);
+            localStorage.removeItem(REMEMBERED_EMAIL_KEY);
           }
         } catch (_storageErr) {
           // Ignore storage restrictions safely
         }
 
-        const mappedEmail = await resolveAdminAuthEmail(validation.normalizedMobile);
-        if (!mappedEmail) {
-          showAlert("Incorrect mobile number. This mobile number is not registered for Admin access.", "error");
-          return;
-        }
-
         const credential = await signInWithEmailAndPassword(
           auth,
-          mappedEmail,
+          validation.email,
           validation.password
         );
 
-        const verification = await verifyAuthorizedAdminUid(
-          credential.user.uid,
-          validation.normalizedMobile
-        );
+        const verification = await ensureAndVerifyAdminInDatabase(credential.user);
 
         if (!verification.authorized) {
           await signOut(auth);
@@ -1235,7 +1251,7 @@
           return;
         }
 
-        redirectToAdminDashboard();
+        redirectToAdminDashboard(verification.autoCreated);
       } catch (err) {
         if (auth.currentUser) {
           try {
@@ -1267,14 +1283,17 @@
         }
 
         try {
-          const verification = await verifyAuthorizedAdminUid(user.uid);
+          const verification = await ensureAndVerifyAdminInDatabase(user);
           if (verification.authorized) {
             dom.sessionCheckBar.classList.remove("is-visible");
-            redirectToAdminDashboard();
+            redirectToAdminDashboard(verification.autoCreated);
           } else {
             await signOut(auth);
             dom.sessionCheckBar.classList.remove("is-visible");
-            showAlert(verification.reason || "Previous session was not an authorized Admin account and has been signed out.", "info");
+            showAlert(
+              verification.reason || "Previous session was not an authorized Admin account and has been signed out.",
+              "info"
+            );
           }
         } catch (_err) {
           await signOut(auth);
@@ -1283,6 +1302,9 @@
       });
     }
 
+    /* ========================================================================
+       5. PASSWORD VISIBILITY & FORGOT PASSWORD MODAL
+       ======================================================================== */
     function togglePasswordVisibility() {
       state.isPasswordVisible = !state.isPasswordVisible;
       dom.adminPasswordInput.type = state.isPasswordVisible ? "text" : "password";
@@ -1313,10 +1335,10 @@
     function openForgotModal() {
       dom.forgotAlert.className = "status-alert";
       dom.forgotAlertMsg.textContent = "";
-      dom.forgotMobileInput.value = dom.adminMobileInput.value.trim();
+      dom.forgotEmailInput.value = dom.adminEmailInput.value.trim();
       dom.forgotModal.classList.add("is-open");
       dom.forgotModal.setAttribute("aria-hidden", "false");
-      window.setTimeout(() => dom.forgotMobileInput.focus(), 140);
+      window.setTimeout(() => dom.forgotEmailInput.focus(), 140);
     }
 
     function closeForgotModal() {
@@ -1326,10 +1348,16 @@
 
     async function handleForgotPasswordSubmit(event) {
       event.preventDefault();
-      const normalized = normalizeBangladeshMobile(dom.forgotMobileInput.value);
-      if (!normalized) {
+      const email = dom.forgotEmailInput.value.trim().toLowerCase();
+      if (!isValidEmail(email)) {
         dom.forgotAlert.className = "status-alert is-visible error";
-        dom.forgotAlertMsg.textContent = "Please enter a valid Bangladesh mobile number.";
+        dom.forgotAlertMsg.textContent = "Please enter a valid Admin Gmail address.";
+        return;
+      }
+
+      if (!isAuthorizedBootstrapEmail(email)) {
+        dom.forgotAlert.className = "status-alert is-visible error";
+        dom.forgotAlertMsg.textContent = "This Gmail address is not authorized for Admin reset.";
         return;
       }
 
@@ -1337,15 +1365,9 @@
       dom.sendResetBtn.textContent = "Sending...";
 
       try {
-        const mappedEmail = await resolveAdminAuthEmail(normalized);
-        if (!mappedEmail) {
-          dom.forgotAlert.className = "status-alert is-visible error";
-          dom.forgotAlertMsg.textContent = "No Admin account is linked to this mobile number.";
-          return;
-        }
-        await sendPasswordResetEmail(auth, mappedEmail);
+        await sendPasswordResetEmail(auth, email);
         dom.forgotAlert.className = "status-alert is-visible success";
-        dom.forgotAlertMsg.textContent = `Password reset email sent to ${mappedEmail}. Please check your inbox/spam folder.`;
+        dom.forgotAlertMsg.textContent = `Password reset email sent to ${email}. Check your inbox or spam folder.`;
       } catch (err) {
         dom.forgotAlert.className = "status-alert is-visible error";
         dom.forgotAlertMsg.textContent =
@@ -1356,11 +1378,14 @@
       }
     }
 
+    /* ========================================================================
+       6. INITIALIZATION
+       ======================================================================== */
     function initPage() {
       try {
-        const savedMobile = localStorage.getItem(REMEMBERED_MOBILE_KEY);
-        if (savedMobile && normalizeBangladeshMobile(savedMobile)) {
-          dom.adminMobileInput.value = savedMobile;
+        const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+        if (savedEmail && isValidEmail(savedEmail)) {
+          dom.adminEmailInput.value = savedEmail;
         }
       } catch (_err) {
         // Ignore storage errors safely
@@ -1369,8 +1394,8 @@
       dom.adminLoginForm.addEventListener("submit", handleAdminLogin);
       dom.togglePasswordBtn.addEventListener("click", togglePasswordVisibility);
 
-      dom.adminMobileInput.addEventListener("input", () => {
-        if (dom.mobileInputShell.classList.contains("is-invalid")) {
+      dom.adminEmailInput.addEventListener("input", () => {
+        if (dom.emailInputShell.classList.contains("is-invalid")) {
           validateLoginInputs();
         }
       });
