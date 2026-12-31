@@ -8,9 +8,6 @@
   <meta name="theme-color" content="#050816" />
   <title>Admin Login | RBR POLTI HOUSE — Secure Control Portal</title>
   <style>
-    /* ==========================================================================
-       DESIGN TOKENS — LUXURY DARK NAVY + BLUE / PURPLE GLASSMORPHISM
-       ========================================================================== */
     :root {
       --bg-black: #030612;
       --bg-navy: #091024;
@@ -19,7 +16,6 @@
       --glass-bg: rgba(13, 20, 42, 0.72);
       --glass-bg-strong: rgba(15, 23, 46, 0.88);
       --glass-border: rgba(148, 163, 184, 0.18);
-      --glass-border-focus: rgba(139, 92, 246, 0.65);
 
       --blue-400: #60a5fa;
       --blue-500: #3b82f6;
@@ -27,7 +23,6 @@
       --purple-400: #a78bfa;
       --purple-500: #8b5cf6;
       --purple-600: #7c3aed;
-      --cyan-400: #22d3ee;
 
       --text-100: #f8fafc;
       --text-200: #e2e8f0;
@@ -59,9 +54,6 @@
       --transition-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* ==========================================================================
-       RESET & BASE STYLES
-       ========================================================================== */
     *,
     *::before,
     *::after {
@@ -85,8 +77,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 20px 16px;
+      justify-content: flex-start;
+      padding: 24px 16px;
       position: relative;
       -webkit-font-smoothing: antialiased;
     }
@@ -114,9 +106,6 @@
       outline-offset: 2px;
     }
 
-    /* ==========================================================================
-       ANIMATED AMBIENT BACKGROUND ORBS & GRID
-       ========================================================================== */
     .ambient-canvas {
       position: fixed;
       inset: 0;
@@ -181,17 +170,15 @@
       100% { transform: translate(-48px, -34px) scale(1.1); }
     }
 
-    /* ==========================================================================
-       MAIN LOGIN CONTAINER & GLASSMORPHISM CARD
-       ========================================================================== */
     .login-shell {
       position: relative;
       z-index: 2;
       width: 100%;
       max-width: 460px;
+      margin: auto 0;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       animation: cardEntrance 0.65s var(--transition-base) both;
     }
 
@@ -296,7 +283,7 @@
 
     .card-header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .security-pill {
@@ -332,9 +319,6 @@
       color: var(--text-400);
     }
 
-    /* ==========================================================================
-       STATUS BANNER & INLINE ALERTS
-       ========================================================================== */
     .status-alert {
       display: none;
       align-items: flex-start;
@@ -379,9 +363,6 @@
       margin-top: 2px;
     }
 
-    /* ==========================================================================
-       LOGIN FORM CONTROLS
-       ========================================================================== */
     .login-form {
       display: flex;
       flex-direction: column;
@@ -392,13 +373,6 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-    }
-
-    .field-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
     }
 
     .field-label {
@@ -541,10 +515,6 @@
       filter: brightness(1.06);
     }
 
-    .submit-btn:active:not(:disabled) {
-      transform: translateY(0);
-    }
-
     .submit-btn:disabled {
       opacity: 0.65;
       cursor: not-allowed;
@@ -581,9 +551,6 @@
       margin-top: 2px;
     }
 
-    /* ==========================================================================
-       SESSION VERIFICATION OVERLAY
-       ========================================================================== */
     .session-check-bar {
       display: none;
       align-items: center;
@@ -603,9 +570,6 @@
       display: flex;
     }
 
-    /* ==========================================================================
-       FORGOT PASSWORD MODAL
-       ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -675,9 +639,6 @@
       margin-bottom: 16px;
     }
 
-    /* ==========================================================================
-       RESPONSIVE ADJUSTMENTS
-       ========================================================================== */
     @media (min-width: 480px) {
       .glass-card {
         padding: 34px 32px;
@@ -690,7 +651,6 @@
   </style>
 </head>
 <body>
-  <!-- Ambient Background Lighting -->
   <div class="ambient-canvas" aria-hidden="true">
     <div class="ambient-grid"></div>
     <div class="glow-orb orb-blue"></div>
@@ -698,7 +658,6 @@
     <div class="glow-orb orb-cyan"></div>
   </div>
 
-  <!-- Main Login Shell -->
   <main class="login-shell">
     <div class="top-brand-bar">
       <div class="brand-chip">
@@ -736,25 +695,19 @@
         <p class="card-subtitle">Sign in with your verified RBR POLTI HOUSE Admin credentials</p>
       </div>
 
-      <!-- Existing Session Check Indicator -->
       <div id="sessionCheckBar" class="session-check-bar" role="status" aria-live="polite">
         <span class="btn-spinner" style="width:15px;height:15px;border-width:2px;" aria-hidden="true"></span>
         <span>Checking active Firebase Admin session...</span>
       </div>
 
-      <!-- Status Alert Banner -->
       <div id="statusAlert" class="status-alert" role="alert" aria-live="assertive">
         <span id="statusAlertIcon" class="status-alert-icon" aria-hidden="true"></span>
         <span id="statusAlertMessage"></span>
       </div>
 
-      <!-- Admin Login Form -->
       <form id="adminLoginForm" class="login-form" novalidate>
-        <!-- Admin Mobile Number -->
         <div class="field-group">
-          <div class="field-label-row">
-            <label for="adminMobileInput" class="field-label">Admin Mobile Number</label>
-          </div>
+          <label for="adminMobileInput" class="field-label">Admin Mobile Number</label>
           <div id="mobileInputShell" class="input-shell">
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -775,11 +728,8 @@
           <span id="mobileErrorText" class="field-error-text"></span>
         </div>
 
-        <!-- Admin Password -->
         <div class="field-group">
-          <div class="field-label-row">
-            <label for="adminPasswordInput" class="field-label">Admin Password</label>
-          </div>
+          <label for="adminPasswordInput" class="field-label">Admin Password</label>
           <div id="passwordInputShell" class="input-shell">
             <span class="input-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
@@ -811,7 +761,6 @@
           <span id="passwordErrorText" class="field-error-text"></span>
         </div>
 
-        <!-- Remember Me & Forgot Password -->
         <div class="form-options-row">
           <label class="remember-label">
             <input id="rememberMeCheckbox" class="remember-checkbox" type="checkbox" checked />
@@ -820,7 +769,6 @@
           <button id="forgotPasswordBtn" class="forgot-link-btn" type="button">Forgot Password?</button>
         </div>
 
-        <!-- Submit Button -->
         <button id="loginSubmitBtn" class="submit-btn" type="submit">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
             <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
@@ -890,7 +838,6 @@
     </div>
   </div>
 
-  <!-- Firebase & Authentication Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {
@@ -909,9 +856,6 @@
       get
     } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-    /* ========================================================================
-       1. FIREBASE CONFIGURATION & INITIALIZATION
-       ======================================================================== */
     const firebaseConfig = {
       apiKey: "AIzaSyCzuEN1_1t7bPIzL81kd_K2WzLlTPFYoiM",
       authDomain: "seling-bet.firebaseapp.com",
@@ -926,9 +870,6 @@
     const auth = getAuth(app);
     const database = getDatabase(app);
 
-    /* ========================================================================
-       2. IDENTIFIER MAPPING CONFIG (NO PASSWORDS OR SECRETS STORED HERE)
-       ======================================================================== */
     const ADMIN_AUTH_DOMAIN = "rbrpoltihouse.admin";
     const REMEMBERED_MOBILE_KEY = "rbr_admin_last_mobile_ui";
 
@@ -938,9 +879,6 @@
       redirectScheduled: false
     };
 
-    /* ========================================================================
-       3. DOM REFERENCES
-       ======================================================================== */
     const dom = {
       sessionCheckBar: document.getElementById("sessionCheckBar"),
       statusAlert: document.getElementById("statusAlert"),
@@ -971,24 +909,12 @@
       sendResetBtn: document.getElementById("sendResetBtn")
     };
 
-    /* ========================================================================
-       4. VALIDATION & HELPER FUNCTIONS
-       ======================================================================== */
-    /**
-     * Normalizes Bangladesh mobile formats (+8801XXXXXXXXX, 8801XXXXXXXXX, 01XXXXXXXXX)
-     * into canonical 11-digit 01XXXXXXXXX. Returns null if invalid.
-     */
     function normalizeBangladeshMobile(raw) {
       const cleaned = String(raw || "").replace(/[\s\-()]/g, "");
       const match = cleaned.match(/^(?:\+?88)?(01[3-9]\d{8})$/);
       return match ? match[1] : null;
     }
 
-    /**
-     * Maps an admin mobile number to its pre-configured Firebase Auth email identifier.
-     * Supports optional RTDB mapping at adminAuthMap/{mobile} (non-secret email only),
-     * falling back to deterministic identifier mapping.
-     */
     async function resolveAdminAuthEmail(normalizedMobile) {
       try {
         const mapSnap = await get(ref(database, `adminAuthMap/${normalizedMobile}`));
@@ -1001,16 +927,12 @@
             return val.email.trim();
           }
         }
-      } catch (_readErr) {
-        // Fallback silently to deterministic domain mapping if lookup node is restricted
+      } catch (readErr) {
+        console.info("adminAuthMap lookup skipped:", readErr?.code || readErr?.message);
       }
       return `${normalizedMobile}@${ADMIN_AUTH_DOMAIN}`;
     }
 
-    /**
-     * Verifies whether an authenticated Firebase Auth UID is explicitly authorized
-     * inside Firebase Realtime Database under admins/{uid}.
-     */
     async function verifyAuthorizedAdminUid(uid, expectedMobile = "") {
       if (!uid) return { authorized: false, reason: "Missing authentication UID." };
 
@@ -1039,7 +961,6 @@
         };
       }
 
-      // If the Admin record binds a specific mobile number, enforce exact match on login
       if (
         expectedMobile &&
         record &&
@@ -1219,9 +1140,9 @@
       switch (code) {
         case "auth/invalid-credential":
         case "auth/wrong-password":
-          return "Incorrect mobile number or password. Please verify both credentials.";
+          return "Incorrect mobile number or password. Verify that the mapped Admin account exists in Firebase Authentication.";
         case "auth/user-not-found":
-          return "Incorrect mobile number. No matching Admin account found.";
+          return "Incorrect mobile number. No matching Admin account found in Firebase Authentication.";
         case "auth/invalid-email":
           return "Invalid Admin identifier mapping configuration.";
         case "auth/user-disabled":
@@ -1237,9 +1158,6 @@
       }
     }
 
-    /* ========================================================================
-       5. LOGIN SUBMISSION & FIREBASE SESSION HANDLERS
-       ======================================================================== */
     async function handleAdminLogin(event) {
       event.preventDefault();
       if (state.isAuthenticating || state.redirectScheduled) return;
@@ -1260,13 +1178,11 @@
       setLoginLoading(true);
 
       try {
-        // Apply Remember Me using Firebase Auth Persistence (never localStorage auth bypass)
         const persistenceMode = dom.rememberMeCheckbox.checked
           ? browserLocalPersistence
           : browserSessionPersistence;
         await setPersistence(auth, persistenceMode);
 
-        // Save UI-only mobile convenience value if Remember Me is enabled
         try {
           if (dom.rememberMeCheckbox.checked) {
             localStorage.setItem(REMEMBERED_MOBILE_KEY, validation.normalizedMobile);
@@ -1277,17 +1193,15 @@
           // Ignore storage restrictions safely
         }
 
-        // Resolve mobile number -> mapped Firebase Auth email
         const mappedEmail = await resolveAdminAuthEmail(validation.normalizedMobile);
+        console.info("Authenticating mapped Admin identifier:", mappedEmail);
 
-        // Authenticate via Firebase Auth
         const credential = await signInWithEmailAndPassword(
           auth,
           mappedEmail,
           validation.password
         );
 
-        // Verify authenticated UID against RTDB admins/{uid}
         const verification = await verifyAuthorizedAdminUid(
           credential.user.uid,
           validation.normalizedMobile
@@ -1301,7 +1215,7 @@
 
         redirectToAdminDashboard();
       } catch (err) {
-        // Ensure any partially authenticated unauthorized session is cleared
+        console.warn("Firebase Admin Login Error:", err?.code, err?.message);
         if (auth.currentUser) {
           try {
             await signOut(auth);
@@ -1321,7 +1235,6 @@
       dom.sessionCheckBar.classList.add("is-visible");
 
       onAuthStateChanged(auth, async (user) => {
-        // Do not interfere while login button handler is actively verifying
         if (state.isAuthenticating || state.redirectScheduled) {
           dom.sessionCheckBar.classList.remove("is-visible");
           return;
@@ -1352,9 +1265,6 @@
       });
     }
 
-    /* ========================================================================
-       6. PASSWORD VISIBILITY & FORGOT PASSWORD MODAL
-       ======================================================================== */
     function togglePasswordVisibility() {
       state.isPasswordVisible = !state.isPasswordVisible;
       dom.adminPasswordInput.type = state.isPasswordVisible ? "text" : "password";
@@ -1426,11 +1336,7 @@
       }
     }
 
-    /* ========================================================================
-       7. INITIALIZATION
-       ======================================================================== */
     function initPage() {
-      // Restore remembered mobile input if previously saved (UI convenience only)
       try {
         const savedMobile = localStorage.getItem(REMEMBERED_MOBILE_KEY);
         if (savedMobile && normalizeBangladeshMobile(savedMobile)) {
