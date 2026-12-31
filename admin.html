@@ -1,0 +1,3908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#052e16" />
+  <title>Admin Dashboard | RBR POLTI HOUSE — Control Center</title>
+  <style>
+    /* ==========================================================================
+       RBR POLTI HOUSE — ADMIN DASHBOARD DESIGN SYSTEM (WHITE + DARK GREEN)
+       ========================================================================== */
+    :root {
+      --green-950: #042412;
+      --green-900: #08381d;
+      --green-800: #0f5132;
+      --green-700: #146c43;
+      --green-600: #198754;
+      --green-500: #22c55e;
+      --green-400: #4ade80;
+      --green-200: #bbf7d0;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+
+      --bg-page: #f3f7f4;
+      --surface: #ffffff;
+      --surface-soft: #f8fbf9;
+      --surface-muted: #edf2ee;
+
+      --text-900: #0f172a;
+      --text-800: #1e293b;
+      --text-700: #334155;
+      --text-600: #475569;
+      --text-500: #64748b;
+      --text-400: #94a3b8;
+
+      --border-light: #e2ebe5;
+      --border-medium: #cbd8d0;
+
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+
+      --blue-bg: #e0f2fe;
+      --blue-text: #075985;
+      --blue-border: #bae6fd;
+
+      --indigo-bg: #e0e7ff;
+      --indigo-text: #3730a3;
+
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
+
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --danger: #dc2626;
+
+      --shadow-xs: 0 1px 3px rgba(4, 36, 18, 0.05);
+      --shadow-sm: 0 4px 14px rgba(4, 36, 18, 0.06);
+      --shadow-md: 0 10px 30px rgba(4, 36, 18, 0.08);
+      --shadow-lg: 0 20px 50px rgba(4, 36, 18, 0.14);
+
+      --sidebar-width: 268px;
+      --topbar-height: 72px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-900);
+      line-height: 1.55;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.no-scroll {
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--green-600);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       AUTH VERIFICATION GATE (BLOCKS SENSITIVE UI UNTIL UID VERIFIED)
+       ========================================================================== */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(135deg, var(--green-950) 0%, var(--green-800) 60%, var(--green-700) 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 16px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .auth-gate.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-spinner {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--green-400);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .gate-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .gate-sub {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 380px;
+    }
+
+    /* ==========================================================================
+       APP SHELL: SIDEBAR + MAIN WORKSPACE
+       ========================================================================== */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+
+    .app-shell.is-authorized {
+      display: flex;
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 36, 18, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 950;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+
+    .sidebar-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: linear-gradient(180deg, var(--green-950) 0%, var(--green-900) 65%, #0a4223 100%);
+      color: #ffffff;
+      z-index: 980;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform var(--transition-base);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.is-open {
+      transform: translateX(0);
+    }
+
+    .sidebar-header {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(34, 197, 94, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title-text {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub-text {
+      font-size: 11px;
+      color: var(--green-200);
+      font-weight: 600;
+    }
+
+    .sidebar-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.45);
+      padding: 12px 12px 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      transition: all var(--transition-fast);
+    }
+
+    .nav-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .nav-item.is-active {
+      background: linear-gradient(135deg, var(--green-600), var(--green-500));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.3);
+      font-weight: 700;
+    }
+
+    .nav-item.danger-item {
+      color: #fecaca;
+    }
+
+    .nav-item.danger-item:hover {
+      background-color: rgba(220, 38, 38, 0.22);
+      color: #ffffff;
+    }
+
+    .nav-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .storefront-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-400);
+      font-weight: 700;
+    }
+
+    .storefront-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT & STICKY TOPBAR
+       ========================================================================== */
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 800;
+      min-height: var(--topbar-height);
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-muted);
+      color: var(--green-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-heading-group {
+      min-width: 0;
+    }
+
+    .welcome-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-950);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-meta {
+      font-size: 12px;
+      color: var(--text-500);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .topbar-icon-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-muted);
+      color: var(--text-800);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .topbar-icon-btn:hover {
+      background-color: var(--green-100);
+      color: var(--green-800);
+    }
+
+    .notif-dot-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: var(--radius-full);
+      background-color: var(--danger);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+    }
+
+    .notif-dot-count.is-visible {
+      display: inline-flex;
+    }
+
+    .profile-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px 5px 6px;
+      border-radius: var(--radius-full);
+      background-color: var(--green-50);
+      border: 1px solid var(--green-200);
+      transition: background-color var(--transition-fast);
+    }
+
+    .profile-chip-btn:hover {
+      background-color: var(--green-100);
+    }
+
+    .profile-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-chip-text {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-900);
+    }
+
+    .topbar-logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .topbar-logout-btn:hover {
+      background-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .logout-label {
+      display: none;
+    }
+
+    /* ==========================================================================
+       WORKSPACE CONTAINER & VIEW SWITCHING
+       ========================================================================== */
+    .workspace {
+      padding: 20px 16px 36px;
+      max-width: 1440px;
+      width: 100%;
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .view-pane {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+      animation: viewFadeIn 0.28s ease both;
+    }
+
+    .view-pane.is-active {
+      display: flex;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Error / Offline Banner */
+    .db-error-banner {
+      display: none;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 13px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .db-error-banner.is-visible {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       HERO WELCOME & QUICK ACTIONS
+       ========================================================================== */
+    .hero-overview-banner {
+      background: linear-gradient(135deg, var(--green-950) 0%, var(--green-800) 58%, var(--green-600) 100%);
+      color: #ffffff;
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-overview-banner::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      right: -70px;
+      top: -90px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.26), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-banner-title {
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-banner-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.84);
+      margin-top: 3px;
+    }
+
+    .live-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 12px;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--green-400);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+    }
+
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .quick-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+      text-align: center;
+    }
+
+    .quick-action-btn:hover {
+      background-color: #ffffff;
+      color: var(--green-900);
+      transform: translateY(-2px);
+    }
+
+    .quick-action-btn.primary {
+      background-color: #ffffff;
+      color: var(--green-900);
+    }
+
+    .quick-action-btn.primary:hover {
+      background-color: var(--green-100);
+    }
+
+    /* ==========================================================================
+       8 STATISTICS CARDS
+       ========================================================================== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-500);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text-900);
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      line-height: 1.15;
+    }
+
+    .stat-foot {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-700);
+      margin-top: 6px;
+    }
+
+    .stat-foot.warn {
+      color: var(--amber-text);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background-color: var(--green-50);
+      color: var(--green-700);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.amber {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .stat-icon.blue {
+      background-color: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    .stat-icon.danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* ==========================================================================
+       DASHBOARD PANELS & SECTION CARDS
+       ========================================================================== */
+    .grid-two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .panel-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-500);
+      font-weight: 500;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm-green {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .btn-sm-green:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(25, 135, 84, 0.25);
+    }
+
+    .btn-sm-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background-color: var(--surface-soft);
+      color: var(--text-800);
+      font-size: 12px;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-sm-outline:hover {
+      border-color: var(--green-600);
+      color: var(--green-800);
+      background-color: var(--green-50);
+    }
+
+    /* Mini KPI Row inside Panels */
+    .mini-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini-kpi {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border-light);
+    }
+
+    .mini-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-500);
+      text-transform: uppercase;
+    }
+
+    .mini-kpi-val {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--green-900);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE TABLES & BADGES
+       ========================================================================== */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .data-table th {
+      background-color: var(--surface-soft);
+      color: var(--text-600);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-800);
+      vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tbody tr:hover {
+      background-color: var(--green-50);
+    }
+
+    .table-prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .table-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-xs);
+      object-fit: cover;
+      background-color: var(--surface-muted);
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .badge-pending { background-color: var(--amber-bg); color: var(--amber-text); }
+    .badge-confirmed { background-color: var(--blue-bg); color: var(--blue-text); }
+    .badge-processing { background-color: var(--indigo-bg); color: var(--indigo-text); }
+    .badge-shipped { background-color: var(--purple-bg); color: var(--purple-text); }
+    .badge-delivered { background-color: var(--green-100); color: var(--green-800); }
+    .badge-cancelled { background-color: var(--danger-bg); color: var(--danger-text); }
+    .badge-published { background-color: var(--green-100); color: var(--green-800); }
+    .badge-draft { background-color: var(--surface-muted); color: var(--text-600); }
+    .badge-low { background-color: var(--amber-bg); color: var(--amber-text); }
+    .badge-out { background-color: var(--danger-bg); color: var(--danger-text); }
+
+    .mono-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-900);
+    }
+
+    /* ==========================================================================
+       LOW STOCK ALERT & NOTIFICATIONS LISTS
+       ========================================================================== */
+    .warning-strip {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .warning-strip.is-visible {
+      display: flex;
+    }
+
+    .item-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stack-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border-light);
+    }
+
+    .stack-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stack-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stack-sub {
+      font-size: 12px;
+      color: var(--text-500);
+    }
+
+    /* ==========================================================================
+       ANALYTICS CANVAS CHART
+       ========================================================================== */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-period-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--surface-muted);
+      color: var(--text-700);
+      transition: all var(--transition-fast);
+    }
+
+    .chart-period-btn.is-active {
+      background-color: var(--green-800);
+      color: #ffffff;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 260px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .sales-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       SEARCH BAR & EMPTY STATES
+       ========================================================================== */
+    .search-input-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background-color: var(--surface-soft);
+      min-width: 220px;
+    }
+
+    .search-input-box:focus-within {
+      border-color: var(--green-600);
+      background-color: var(--surface);
+    }
+
+    .search-input-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+    }
+
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-medium);
+      background-color: var(--surface-soft);
+      color: var(--text-500);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-800);
+    }
+
+    .empty-state-desc {
+      font-size: 13px;
+      max-width: 360px;
+    }
+
+    /* ==========================================================================
+       SETTINGS & ADMIN PROFILE FORMS
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-800);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-medium);
+      background-color: var(--surface-soft);
+      font-size: 14px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--green-600);
+      background-color: var(--surface);
+    }
+
+    .profile-summary-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--green-50), #ffffff);
+      border: 1px solid var(--green-200);
+    }
+
+    .profile-avatar-lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       MODALS (LOGOUT CONFIRM, CUSTOMER DETAIL, NOTIFICATIONS DRAWER)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 36, 18, 0.56);
+      backdrop-filter: blur(5px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px) scale(0.97);
+      transition: transform var(--transition-base);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-900);
+    }
+
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-muted);
+      color: var(--text-700);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-danger-solid {
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--danger);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* Toast Container */
+    .toast-container {
+      position: fixed;
+      bottom: 18px;
+      right: 16px;
+      left: 16px;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 380px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--green-600);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .toast.toast-error { border-left-color: var(--danger); }
+    .toast.toast-info { border-left-color: var(--blue-text); }
+    .toast-title { font-size: 13px; font-weight: 800; color: var(--text-900); }
+    .toast-msg { font-size: 12px; color: var(--text-600); margin-top: 2px; }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (min-width: 520px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quick-actions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .mini-kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .topbar {
+        padding: 12px 24px;
+      }
+
+      .workspace {
+        padding: 24px 24px 40px;
+      }
+
+      .profile-chip-text,
+      .logout-label {
+        display: inline;
+      }
+
+      .toast-container {
+        left: auto;
+        right: 24px;
+        bottom: 24px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        transform: translateX(0);
+      }
+
+      .sidebar-close-btn,
+      .mobile-menu-btn,
+      .sidebar-backdrop {
+        display: none !important;
+      }
+
+      .main-column {
+        margin-left: var(--sidebar-width);
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .quick-actions-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+
+      .grid-two-col {
+        grid-template-columns: 1.35fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Strict Admin Authentication Gate -->
+  <div id="authGate" class="auth-gate" role="status" aria-live="polite">
+    <div class="gate-spinner" aria-hidden="true"></div>
+    <div class="gate-title">Verifying Admin Authorization...</div>
+    <div id="authGateSub" class="gate-sub">
+      Checking Firebase Authentication session and verifying Admin UID in Realtime Database.
+    </div>
+  </div>
+
+  <!-- Authorized Admin Shell -->
+  <div id="appShell" class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Admin Navigation">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-icon-box" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            </svg>
+          </span>
+          <div style="min-width:0;">
+            <div class="brand-title-text">RBR POLTI HOUSE</div>
+            <div class="brand-sub-text">Admin Control Panel</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="sidebar-close-btn" type="button" aria-label="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Main Admin Menu">
+        <div class="nav-section-label">Core</div>
+
+        <!-- 1. Dashboard -->
+        <button class="nav-item is-active" type="button" data-view-target="dashboard">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>Dashboard</span>
+          </span>
+        </button>
+
+        <div class="nav-section-label">Store Management</div>
+
+        <!-- 2. Add Product -->
+        <a class="nav-item" href="add-product.html">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <span>Add Product</span>
+          </span>
+        </a>
+
+        <!-- 3. Manage Products -->
+        <a class="nav-item" href="manage-products.html">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+            </svg>
+            <span>Manage Products</span>
+          </span>
+          <span id="sidebarProductsBadge" class="nav-badge">0</span>
+        </a>
+
+        <!-- 4. Orders -->
+        <a class="nav-item" href="orders.html">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span>Orders</span>
+          </span>
+          <span id="sidebarPendingBadge" class="nav-badge">0</span>
+        </a>
+
+        <!-- 5. Vouchers -->
+        <a class="nav-item" href="vouchers.html">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+              <line x1="7" y1="7" x2="7.01" y2="7"></line>
+            </svg>
+            <span>Vouchers</span>
+          </span>
+        </a>
+
+        <div class="nav-section-label">Insights &amp; System</div>
+
+        <!-- 6. Customers -->
+        <button class="nav-item" type="button" data-view-target="customers">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <span>Customers</span>
+          </span>
+        </button>
+
+        <!-- 7. Analytics -->
+        <button class="nav-item" type="button" data-view-target="analytics">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+            <span>Analytics</span>
+          </span>
+        </button>
+
+        <!-- 8. Website Settings -->
+        <button class="nav-item" type="button" data-view-target="settings">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>Website Settings</span>
+          </span>
+        </button>
+
+        <!-- 9. Admin Profile -->
+        <button class="nav-item" type="button" data-view-target="profile">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Admin Profile</span>
+          </span>
+        </button>
+
+        <!-- 10. Logout -->
+        <button id="sidebarLogoutBtn" class="nav-item danger-item" type="button">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Logout</span>
+          </span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span>Barisal, Bangladesh &bull; Currency: ৳</span>
+        <a href="index.html" class="storefront-link">View Customer Storefront &rarr;</a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="topbar-heading-group">
+            <div class="welcome-title">Welcome, Admin!</div>
+            <div class="topbar-meta">
+              <span>RBR POLTI HOUSE</span>
+              <span>&bull;</span>
+              <span id="liveDateTimeText">--</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="topbarNotifBtn" class="topbar-icon-btn" type="button" aria-label="View notifications">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span id="topbarNotifCount" class="notif-dot-count">0</span>
+          </button>
+
+          <button id="topbarProfileBtn" class="profile-chip-btn" type="button" aria-label="Open Admin Profile">
+            <span id="topbarAvatarInitials" class="profile-avatar">AD</span>
+            <span id="topbarProfileLabel" class="profile-chip-text">Admin</span>
+          </button>
+
+          <button id="topbarLogoutBtn" class="topbar-logout-btn" type="button" aria-label="Logout">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="logout-label">Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Workspace -->
+      <main class="workspace">
+        <!-- Global Database Error Banner -->
+        <div id="dbErrorBanner" class="db-error-banner" role="alert">
+          <span id="dbErrorText">Database connection issue detected.</span>
+          <button id="retrySyncBtn" class="btn-sm-outline" type="button">Retry Sync</button>
+        </div>
+
+        <!-- ==================================================================
+             VIEW 1: DASHBOARD OVERVIEW
+             ================================================================== -->
+        <section id="view-dashboard" class="view-pane is-active" aria-label="Dashboard Overview">
+          <!-- Overview Banner + Quick Actions -->
+          <div class="hero-overview-banner">
+            <div class="hero-banner-top">
+              <div>
+                <h1 class="hero-banner-title">RBR POLTI HOUSE — Command Center</h1>
+                <p class="hero-banner-sub">Real-time poultry, feed &amp; farm equipment store management in Barisal, Bangladesh.</p>
+              </div>
+              <div class="live-sync-pill">
+                <span class="live-dot" aria-hidden="true"></span>
+                <span id="syncStatusText">Live Firebase Sync Active</span>
+              </div>
+            </div>
+
+            <div class="quick-actions-grid" aria-label="Quick Actions">
+              <a href="add-product.html" class="quick-action-btn primary">+ Add New Product</a>
+              <a href="manage-products.html" class="quick-action-btn">View All Products</a>
+              <a href="orders.html" class="quick-action-btn">Manage Orders</a>
+              <a href="vouchers.html" class="quick-action-btn">Create Voucher</a>
+              <button type="button" class="quick-action-btn" data-view-target="customers">View Customers</button>
+              <button type="button" class="quick-action-btn" data-view-target="settings">Website Settings</button>
+            </div>
+          </div>
+
+          <!-- 8 Dynamic Statistics Cards -->
+          <div class="stats-grid" aria-label="Store Statistics">
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Total Products</div>
+                <div id="statTotalProducts" class="stat-value">--</div>
+                <div id="statProductsSub" class="stat-foot">Loading catalog...</div>
+              </div>
+              <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Total Orders</div>
+                <div id="statTotalOrders" class="stat-value">--</div>
+                <div id="statOrdersSub" class="stat-foot">All time orders</div>
+              </div>
+              <div class="stat-icon blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Pending Orders</div>
+                <div id="statPendingOrders" class="stat-value">--</div>
+                <div id="statPendingSub" class="stat-foot warn">Requires confirmation</div>
+              </div>
+              <div class="stat-icon amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Completed Orders</div>
+                <div id="statCompletedOrders" class="stat-value">--</div>
+                <div class="stat-foot">Delivered orders</div>
+              </div>
+              <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Total Customers</div>
+                <div id="statTotalCustomers" class="stat-value">--</div>
+                <div class="stat-foot">Unique customer records</div>
+              </div>
+              <div class="stat-icon blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Total Sales</div>
+                <div id="statTotalSales" class="stat-value">--</div>
+                <div id="statSalesSub" class="stat-foot">Excludes cancelled orders</div>
+              </div>
+              <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Low Stock Products</div>
+                <div id="statLowStockCount" class="stat-value">--</div>
+                <div id="statLowStockThresholdLabel" class="stat-foot warn">Below threshold</div>
+              </div>
+              <div class="stat-icon danger">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div>
+                <div class="stat-label">Active Vouchers</div>
+                <div id="statActiveVouchers" class="stat-value">--</div>
+                <div id="statVouchersSub" class="stat-foot">Currently redeemable</div>
+              </div>
+              <div class="stat-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                  <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sales Analytics + Notification Center -->
+          <div class="grid-two-col">
+            <!-- Sales Analytics Card -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Sales Analytics</h2>
+                  <p class="panel-sub">Live revenue &amp; order performance from Firebase orders</p>
+                </div>
+                <div class="chart-controls">
+                  <button class="chart-period-btn is-active" type="button" data-chart-range="daily">7 Days</button>
+                  <button class="chart-period-btn" type="button" data-chart-range="weekly">4 Weeks</button>
+                  <button class="chart-period-btn" type="button" data-chart-range="monthly">6 Months</button>
+                </div>
+              </div>
+
+              <div class="mini-kpi-grid">
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Daily Sales</div>
+                  <div id="kpiDailySales" class="mini-kpi-val">৳0</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Weekly Sales</div>
+                  <div id="kpiWeeklySales" class="mini-kpi-val">৳0</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Monthly Sales</div>
+                  <div id="kpiMonthlySales" class="mini-kpi-val">৳0</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Avg. Order Value</div>
+                  <div id="kpiAvgOrder" class="mini-kpi-val">৳0</div>
+                </div>
+              </div>
+
+              <div id="dashboardChartWrap" class="chart-canvas-wrap">
+                <canvas id="dashboardSalesCanvas" class="sales-canvas"></canvas>
+              </div>
+              <div id="dashboardChartEmpty" class="empty-state" style="display:none;">
+                <div class="empty-state-title">No Sales Data Available</div>
+                <div class="empty-state-desc">Sales analytics charts will appear automatically once customer orders are recorded.</div>
+              </div>
+            </div>
+
+            <!-- Notifications Panel -->
+            <div id="notificationsPanel" class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Notification Center</h2>
+                  <p class="panel-sub">Orders, low stock &amp; store alerts</p>
+                </div>
+                <span id="notifBadgeCount" class="status-badge badge-pending">0 active</span>
+              </div>
+              <div id="notificationsList" class="item-stack-list"></div>
+            </div>
+          </div>
+
+          <!-- Order Management Overview (Recent Orders) -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Recent Orders</h2>
+                <p class="panel-sub">Latest customer orders synced in real time</p>
+              </div>
+              <div class="panel-actions">
+                <a href="orders.html" class="btn-sm-green">View All Orders &rarr;</a>
+              </div>
+            </div>
+
+            <div id="recentOrdersTableWrap" class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Mobile</th>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersTbody"></tbody>
+              </table>
+            </div>
+            <div id="recentOrdersEmpty" class="empty-state" style="display:none;">
+              <div class="empty-state-title">No Orders Available</div>
+              <div class="empty-state-desc">Customer orders placed from product pages will appear here in real time.</div>
+            </div>
+          </div>
+
+          <!-- Product Overview -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Product Overview</h2>
+                <p class="panel-sub">Inventory summary &amp; recently added products</p>
+              </div>
+              <div class="panel-actions">
+                <a href="add-product.html" class="btn-sm-green">+ Add New Product</a>
+                <a href="manage-products.html" class="btn-sm-outline">Manage Products</a>
+              </div>
+            </div>
+
+            <div class="mini-kpi-grid">
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Total Products</div>
+                <div id="prodOverviewTotal" class="mini-kpi-val">0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Published</div>
+                <div id="prodOverviewPublished" class="mini-kpi-val">0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Out of Stock</div>
+                <div id="prodOverviewOut" class="mini-kpi-val">0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Low Stock</div>
+                <div id="prodOverviewLow" class="mini-kpi-val">0</div>
+              </div>
+            </div>
+
+            <div id="recentProductsTableWrap" class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recentProductsTbody"></tbody>
+              </table>
+            </div>
+            <div id="recentProductsEmpty" class="empty-state" style="display:none;">
+              <div class="empty-state-title">No Products Found</div>
+              <div class="empty-state-desc">Start by adding your first poultry, feed, or farm equipment item.</div>
+              <a href="add-product.html" class="btn-sm-green">+ Add New Product</a>
+            </div>
+          </div>
+
+          <!-- Low Stock Alert + Voucher Overview -->
+          <div class="grid-two-col">
+            <!-- Low Stock Alert Section -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Low Stock Alert</h2>
+                  <p class="panel-sub">Products at or below configured stock threshold</p>
+                </div>
+                <a href="manage-products.html" class="btn-sm-outline">Restock</a>
+              </div>
+
+              <div id="lowStockWarningStrip" class="warning-strip">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                  <line x1="12" y1="9" x2="12" y2="13"></line>
+                  <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+                <span id="lowStockWarningText">Attention needed for low inventory items.</span>
+              </div>
+
+              <div id="lowStockList" class="item-stack-list"></div>
+            </div>
+
+            <!-- Voucher Overview Section -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2 class="panel-title">Voucher Overview</h2>
+                  <p class="panel-sub">Discount codes &amp; promotional usage</p>
+                </div>
+                <a href="vouchers.html" class="btn-sm-green">Manage Vouchers &rarr;</a>
+              </div>
+
+              <div class="mini-kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Total</div>
+                  <div id="voucherOverviewTotal" class="mini-kpi-val">0</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Active</div>
+                  <div id="voucherOverviewActive" class="mini-kpi-val">0</div>
+                </div>
+                <div class="mini-kpi">
+                  <div class="mini-kpi-label">Expired</div>
+                  <div id="voucherOverviewExpired" class="mini-kpi-val">0</div>
+                </div>
+              </div>
+
+              <div id="recentVouchersList" class="item-stack-list"></div>
+            </div>
+          </div>
+
+          <!-- Customer Management Summary -->
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Customer Overview</h2>
+                <p class="panel-sub">Summary of registered &amp; ordering customers</p>
+              </div>
+              <div class="panel-actions">
+                <div class="search-input-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--text-400);">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input id="overviewCustomerSearch" type="search" placeholder="Search name or mobile..." />
+                </div>
+                <button type="button" class="btn-sm-outline" data-view-target="customers">Full Directory</button>
+              </div>
+            </div>
+
+            <div id="overviewCustomersTableWrap" class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Total Orders</th>
+                    <th>Total Purchase</th>
+                    <th>Registered / First Order</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewCustomersTbody"></tbody>
+              </table>
+            </div>
+            <div id="overviewCustomersEmpty" class="empty-state" style="display:none;">
+              <div class="empty-state-title">No Customers Found</div>
+              <div class="empty-state-desc">Customer summaries will appear once customers register or place orders.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: CUSTOMERS MANAGEMENT
+             ================================================================== -->
+        <section id="view-customers" class="view-pane" aria-label="Customer Management">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Customer Management</h1>
+                <p class="panel-sub">Total Registered / Active Customers: <strong id="customersPageTotalCount">0</strong></p>
+              </div>
+              <div class="panel-actions">
+                <div class="search-input-box">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" style="color:var(--text-400);">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input id="fullCustomerSearch" type="search" placeholder="Search customer name or phone..." />
+                </div>
+                <button type="button" class="btn-sm-outline" data-view-target="dashboard">&larr; Back to Dashboard</button>
+              </div>
+            </div>
+
+            <div id="fullCustomersTableWrap" class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer Name</th>
+                    <th>Mobile Number</th>
+                    <th>Total Orders</th>
+                    <th>Total Purchase Amount</th>
+                    <th>Registration Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fullCustomersTbody"></tbody>
+              </table>
+            </div>
+            <div id="fullCustomersEmpty" class="empty-state" style="display:none;">
+              <div class="empty-state-title">No Customers Found</div>
+              <div class="empty-state-desc">No customer records match your search or database records yet.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: DETAILED SALES ANALYTICS
+             ================================================================== -->
+        <section id="view-analytics" class="view-pane" aria-label="Sales Analytics">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Sales Analytics &amp; Performance</h1>
+                <p class="panel-sub">Computed strictly from live Firebase Realtime Database orders</p>
+              </div>
+              <div class="panel-actions">
+                <div class="chart-controls">
+                  <button class="chart-period-btn is-active" type="button" data-analytics-range="daily">7 Days</button>
+                  <button class="chart-period-btn" type="button" data-analytics-range="weekly">4 Weeks</button>
+                  <button class="chart-period-btn" type="button" data-analytics-range="monthly">6 Months</button>
+                </div>
+                <button type="button" class="btn-sm-outline" data-view-target="dashboard">&larr; Dashboard</button>
+              </div>
+            </div>
+
+            <div class="mini-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Total Sales</div>
+                <div id="analyticsTotalSales" class="mini-kpi-val">৳0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Daily Sales</div>
+                <div id="analyticsDailySales" class="mini-kpi-val">৳0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Weekly Sales</div>
+                <div id="analyticsWeeklySales" class="mini-kpi-val">৳0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Monthly Sales</div>
+                <div id="analyticsMonthlySales" class="mini-kpi-val">৳0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Total Orders</div>
+                <div id="analyticsTotalOrders" class="mini-kpi-val">0</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Average Order Value</div>
+                <div id="analyticsAvgOrder" class="mini-kpi-val">৳0</div>
+              </div>
+            </div>
+
+            <div id="fullAnalyticsChartWrap" class="chart-canvas-wrap" style="height:320px;">
+              <canvas id="fullAnalyticsCanvas" class="sales-canvas"></canvas>
+            </div>
+            <div id="fullAnalyticsEmpty" class="empty-state" style="display:none;">
+              <div class="empty-state-title">No Sales Data Available</div>
+              <div class="empty-state-desc">Once orders are placed, daily, weekly, and monthly sales charts will populate automatically.</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Order Status Breakdown</h2>
+                <p class="panel-sub">Distribution across all order lifecycle statuses</p>
+              </div>
+            </div>
+            <div id="analyticsStatusGrid" class="mini-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));"></div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 4: WEBSITE SETTINGS
+             ================================================================== -->
+        <section id="view-settings" class="view-pane" aria-label="Website Settings">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Website Settings</h1>
+                <p class="panel-sub">Manage RBR POLTI HOUSE store settings in Firebase Realtime Database (<code>settings/</code>)</p>
+              </div>
+              <button type="button" class="btn-sm-outline" data-view-target="dashboard">&larr; Dashboard</button>
+            </div>
+
+            <form id="settingsForm" class="form-grid">
+              <div class="form-grid two-col">
+                <div class="form-field">
+                  <label for="settingStoreName" class="form-label">Store Name</label>
+                  <input id="settingStoreName" class="form-control" type="text" placeholder="RBR POLTI HOUSE" required />
+                </div>
+                <div class="form-field">
+                  <label for="settingLocation" class="form-label">Business Location</label>
+                  <input id="settingLocation" class="form-control" type="text" placeholder="Barisal, Bangladesh" required />
+                </div>
+              </div>
+
+              <div class="form-grid two-col">
+                <div class="form-field">
+                  <label for="settingLowStockThreshold" class="form-label">Low Stock Alert Threshold</label>
+                  <input id="settingLowStockThreshold" class="form-control" type="number" min="1" max="500" value="5" required />
+                </div>
+                <div class="form-field">
+                  <label for="settingWhatsapp" class="form-label">Admin WhatsApp Number (International Digits)</label>
+                  <input id="settingWhatsapp" class="form-control" type="text" placeholder="e.g. 8801XXXXXXXXX" />
+                </div>
+              </div>
+
+              <div class="form-grid two-col">
+                <div class="form-field">
+                  <label for="settingSupportPhone" class="form-label">Support Phone</label>
+                  <input id="settingSupportPhone" class="form-control" type="text" placeholder="Support phone number" />
+                </div>
+                <div class="form-field">
+                  <label for="settingSupportEmail" class="form-label">Support Email</label>
+                  <input id="settingSupportEmail" class="form-control" type="email" placeholder="Support email address" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="settingNotice" class="form-label">Storefront Announcement / Delivery Notice</label>
+                <input id="settingNotice" class="form-control" type="text" placeholder="Live Inventory & Fresh Poultry Supplies in Barisal" />
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button id="saveSettingsBtn" class="btn-sm-green" style="padding:12px 22px;font-size:14px;" type="submit">
+                  Save Website Settings
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: ADMIN PROFILE
+             ================================================================== -->
+        <section id="view-profile" class="view-pane" aria-label="Admin Profile">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h1 class="panel-title">Admin Profile &amp; Security Session</h1>
+                <p class="panel-sub">Verified via Firebase Authentication &amp; <code>admins/</code> database node</p>
+              </div>
+              <button type="button" class="btn-sm-outline" data-view-target="dashboard">&larr; Dashboard</button>
+            </div>
+
+            <div class="profile-summary-banner">
+              <div id="profileAvatarLg" class="profile-avatar-lg">AD</div>
+              <div>
+                <h2 id="profileDisplayTitle" style="font-size:18px;font-weight:800;color:var(--green-950);">Verified Admin</h2>
+                <p id="profileEmailSub" style="font-size:13px;color:var(--text-600);">--</p>
+                <span class="status-badge badge-published" style="margin-top:6px;">Authorized Admin Active</span>
+              </div>
+            </div>
+
+            <div class="mini-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Firebase UID</div>
+                <div id="profileUidText" class="mono-id" style="margin-top:4px;word-break:break-all;">--</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Assigned Role</div>
+                <div id="profileRoleText" class="mini-kpi-val" style="font-size:16px;text-transform:capitalize;">Admin</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Last Sign-In</div>
+                <div id="profileLastLoginText" class="mini-kpi-val" style="font-size:14px;">--</div>
+              </div>
+              <div class="mini-kpi">
+                <div class="mini-kpi-label">Account Email</div>
+                <div id="profileAuthEmailText" class="mini-kpi-val" style="font-size:14px;word-break:break-all;">--</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Customer Detail Modal -->
+  <div id="customerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="customerModalTitle" class="modal-title">Customer Summary</h2>
+        <button id="closeCustomerModalBtn" class="modal-close-btn" type="button" aria-label="Close customer details">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="customerModalBody" class="item-stack-list"></div>
+    </div>
+  </div>
+
+  <!-- Logout Confirmation Modal -->
+  <div id="logoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" aria-hidden="true">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head">
+        <h2 id="logoutModalTitle" class="modal-title">Confirm Logout</h2>
+        <button id="closeLogoutModalBtn" class="modal-close-btn" type="button" aria-label="Cancel logout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p style="font-size:14px;color:var(--text-600);">
+        Are you sure you want to sign out of the <strong>RBR POLTI HOUSE</strong> Admin Dashboard?
+      </p>
+      <div class="modal-actions">
+        <button id="cancelLogoutBtn" class="btn-sm-outline" style="justify-content:center;padding:11px;" type="button">Cancel</button>
+        <button id="confirmLogoutBtn" class="btn-danger-solid" type="button">Yes, Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Firebase & Dashboard Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      get,
+      set,
+      update,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    /* ========================================================================
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       ======================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzuEN1_1t7bPIzL81kd_K2WzLlTPFYoiM",
+      authDomain: "seling-bet.firebaseapp.com",
+      databaseURL: "https://seling-bet-default-rtdb.firebaseio.com",
+      projectId: "seling-bet",
+      storageBucket: "seling-bet.firebasestorage.app",
+      messagingSenderId: "827946803825",
+      appId: "1:827946803825:web:384a99adccf01b4f0b31d0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+
+    const CURRENCY = "৳";
+    const FALLBACK_SVG =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+          <rect width="120" height="120" fill="#dcfce7"/>
+          <text x="60" y="64" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#0f5132">RBR</text>
+        </svg>`
+      );
+
+    /* ========================================================================
+       2. APPLICATION STATE & LISTENER REGISTRY
+       ========================================================================== */
+    const state = {
+      adminUser: null,
+      adminRecord: null,
+      activeView: "dashboard",
+      chartRange: "daily",
+      analyticsRange: "daily",
+      lowStockThreshold: 5,
+
+      products: [],
+      orders: [],
+      customersRaw: [],
+      customersMerged: [],
+      vouchers: [],
+      notificationsRaw: [],
+      settings: {},
+
+      customerSearchQuery: "",
+      unsubscribers: [],
+      clockIntervalId: null,
+      isSigningOut: false
+    };
+
+    /* ========================================================================
+       3. DOM REFERENCES
+       ======================================================================== */
+    const dom = {
+      authGate: document.getElementById("authGate"),
+      authGateSub: document.getElementById("authGateSub"),
+      appShell: document.getElementById("appShell"),
+
+      sidebar: document.getElementById("sidebar"),
+      sidebarBackdrop: document.getElementById("sidebarBackdrop"),
+      openSidebarBtn: document.getElementById("openSidebarBtn"),
+      closeSidebarBtn: document.getElementById("closeSidebarBtn"),
+      sidebarProductsBadge: document.getElementById("sidebarProductsBadge"),
+      sidebarPendingBadge: document.getElementById("sidebarPendingBadge"),
+      sidebarLogoutBtn: document.getElementById("sidebarLogoutBtn"),
+
+      liveDateTimeText: document.getElementById("liveDateTimeText"),
+      topbarNotifBtn: document.getElementById("topbarNotifBtn"),
+      topbarNotifCount: document.getElementById("topbarNotifCount"),
+      topbarProfileBtn: document.getElementById("topbarProfileBtn"),
+      topbarAvatarInitials: document.getElementById("topbarAvatarInitials"),
+      topbarProfileLabel: document.getElementById("topbarProfileLabel"),
+      topbarLogoutBtn: document.getElementById("topbarLogoutBtn"),
+
+      dbErrorBanner: document.getElementById("dbErrorBanner"),
+      dbErrorText: document.getElementById("dbErrorText"),
+      retrySyncBtn: document.getElementById("retrySyncBtn"),
+      syncStatusText: document.getElementById("syncStatusText"),
+
+      statTotalProducts: document.getElementById("statTotalProducts"),
+      statProductsSub: document.getElementById("statProductsSub"),
+      statTotalOrders: document.getElementById("statTotalOrders"),
+      statOrdersSub: document.getElementById("statOrdersSub"),
+      statPendingOrders: document.getElementById("statPendingOrders"),
+      statPendingSub: document.getElementById("statPendingSub"),
+      statCompletedOrders: document.getElementById("statCompletedOrders"),
+      statTotalCustomers: document.getElementById("statTotalCustomers"),
+      statTotalSales: document.getElementById("statTotalSales"),
+      statSalesSub: document.getElementById("statSalesSub"),
+      statLowStockCount: document.getElementById("statLowStockCount"),
+      statLowStockThresholdLabel: document.getElementById("statLowStockThresholdLabel"),
+      statActiveVouchers: document.getElementById("statActiveVouchers"),
+      statVouchersSub: document.getElementById("statVouchersSub"),
+
+      kpiDailySales: document.getElementById("kpiDailySales"),
+      kpiWeeklySales: document.getElementById("kpiWeeklySales"),
+      kpiMonthlySales: document.getElementById("kpiMonthlySales"),
+      kpiAvgOrder: document.getElementById("kpiAvgOrder"),
+      dashboardChartWrap: document.getElementById("dashboardChartWrap"),
+      dashboardSalesCanvas: document.getElementById("dashboardSalesCanvas"),
+      dashboardChartEmpty: document.getElementById("dashboardChartEmpty"),
+
+      notificationsPanel: document.getElementById("notificationsPanel"),
+      notifBadgeCount: document.getElementById("notifBadgeCount"),
+      notificationsList: document.getElementById("notificationsList"),
+
+      recentOrdersTableWrap: document.getElementById("recentOrdersTableWrap"),
+      recentOrdersTbody: document.getElementById("recentOrdersTbody"),
+      recentOrdersEmpty: document.getElementById("recentOrdersEmpty"),
+
+      prodOverviewTotal: document.getElementById("prodOverviewTotal"),
+      prodOverviewPublished: document.getElementById("prodOverviewPublished"),
+      prodOverviewOut: document.getElementById("prodOverviewOut"),
+      prodOverviewLow: document.getElementById("prodOverviewLow"),
+      recentProductsTableWrap: document.getElementById("recentProductsTableWrap"),
+      recentProductsTbody: document.getElementById("recentProductsTbody"),
+      recentProductsEmpty: document.getElementById("recentProductsEmpty"),
+
+      lowStockWarningStrip: document.getElementById("lowStockWarningStrip"),
+      lowStockWarningText: document.getElementById("lowStockWarningText"),
+      lowStockList: document.getElementById("lowStockList"),
+
+      voucherOverviewTotal: document.getElementById("voucherOverviewTotal"),
+      voucherOverviewActive: document.getElementById("voucherOverviewActive"),
+      voucherOverviewExpired: document.getElementById("voucherOverviewExpired"),
+      recentVouchersList: document.getElementById("recentVouchersList"),
+
+      overviewCustomerSearch: document.getElementById("overviewCustomerSearch"),
+      overviewCustomersTableWrap: document.getElementById("overviewCustomersTableWrap"),
+      overviewCustomersTbody: document.getElementById("overviewCustomersTbody"),
+      overviewCustomersEmpty: document.getElementById("overviewCustomersEmpty"),
+
+      customersPageTotalCount: document.getElementById("customersPageTotalCount"),
+      fullCustomerSearch: document.getElementById("fullCustomerSearch"),
+      fullCustomersTableWrap: document.getElementById("fullCustomersTableWrap"),
+      fullCustomersTbody: document.getElementById("fullCustomersTbody"),
+      fullCustomersEmpty: document.getElementById("fullCustomersEmpty"),
+
+      analyticsTotalSales: document.getElementById("analyticsTotalSales"),
+      analyticsDailySales: document.getElementById("analyticsDailySales"),
+      analyticsWeeklySales: document.getElementById("analyticsWeeklySales"),
+      analyticsMonthlySales: document.getElementById("analyticsMonthlySales"),
+      analyticsTotalOrders: document.getElementById("analyticsTotalOrders"),
+      analyticsAvgOrder: document.getElementById("analyticsAvgOrder"),
+      fullAnalyticsChartWrap: document.getElementById("fullAnalyticsChartWrap"),
+      fullAnalyticsCanvas: document.getElementById("fullAnalyticsCanvas"),
+      fullAnalyticsEmpty: document.getElementById("fullAnalyticsEmpty"),
+      analyticsStatusGrid: document.getElementById("analyticsStatusGrid"),
+
+      settingsForm: document.getElementById("settingsForm"),
+      settingStoreName: document.getElementById("settingStoreName"),
+      settingLocation: document.getElementById("settingLocation"),
+      settingLowStockThreshold: document.getElementById("settingLowStockThreshold"),
+      settingWhatsapp: document.getElementById("settingWhatsapp"),
+      settingSupportPhone: document.getElementById("settingSupportPhone"),
+      settingSupportEmail: document.getElementById("settingSupportEmail"),
+      settingNotice: document.getElementById("settingNotice"),
+      saveSettingsBtn: document.getElementById("saveSettingsBtn"),
+
+      profileAvatarLg: document.getElementById("profileAvatarLg"),
+      profileDisplayTitle: document.getElementById("profileDisplayTitle"),
+      profileEmailSub: document.getElementById("profileEmailSub"),
+      profileUidText: document.getElementById("profileUidText"),
+      profileRoleText: document.getElementById("profileRoleText"),
+      profileLastLoginText: document.getElementById("profileLastLoginText"),
+      profileAuthEmailText: document.getElementById("profileAuthEmailText"),
+
+      customerModal: document.getElementById("customerModal"),
+      customerModalBody: document.getElementById("customerModalBody"),
+      closeCustomerModalBtn: document.getElementById("closeCustomerModalBtn"),
+
+      logoutModal: document.getElementById("logoutModal"),
+      closeLogoutModalBtn: document.getElementById("closeLogoutModalBtn"),
+      cancelLogoutBtn: document.getElementById("cancelLogoutBtn"),
+      confirmLogoutBtn: document.getElementById("confirmLogoutBtn"),
+
+      toastContainer: document.getElementById("toastContainer")
+    };
+
+    /* ========================================================================
+       4. FORMATTING, VALIDATION & SAFE HELPERS
+       ======================================================================== */
+    function sanitizeImageUrl(url) {
+      if (typeof url !== "string" || !url.trim()) return FALLBACK_SVG;
+      try {
+        const parsed = new URL(url.trim());
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch (_err) {
+        return FALLBACK_SVG;
+      }
+      return FALLBACK_SVG;
+    }
+
+    function toNum(v, fallback = 0) {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function toInt(v, fallback = 0) {
+      const n = Math.floor(Number(v));
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function formatBDT(amount) {
+      const safe = toNum(amount, 0);
+      const rounded = Math.round(safe * 100) / 100;
+      const str = Number.isInteger(rounded)
+        ? rounded.toLocaleString("en-US")
+        : rounded.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${CURRENCY}${str}`;
+    }
+
+    function formatDate(ts) {
+      const num = Number(ts);
+      if (!Number.isFinite(num) || num <= 0) return "N/A";
+      return new Date(num).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function formatDateTime(ts) {
+      const num = Number(ts);
+      if (!Number.isFinite(num) || num <= 0) return "N/A";
+      return new Date(num).toLocaleString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function showToast(title, message, type = "success", duration = 3600) {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type === "error" ? "toast-error" : type === "info" ? "toast-info" : ""}`;
+      toast.setAttribute("role", "status");
+
+      const body = document.createElement("div");
+      const t = document.createElement("div");
+      t.className = "toast-title";
+      t.textContent = title;
+      const m = document.createElement("div");
+      m.className = "toast-msg";
+      m.textContent = message;
+      body.appendChild(t);
+      body.appendChild(m);
+      toast.appendChild(body);
+      dom.toastContainer.appendChild(toast);
+
+      while (dom.toastContainer.children.length > 4) {
+        dom.toastContainer.removeChild(dom.toastContainer.firstChild);
+      }
+
+      window.setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, duration);
+    }
+
+    function setDbError(message) {
+      if (!message) {
+        dom.dbErrorBanner.classList.remove("is-visible");
+        dom.syncStatusText.textContent = "Live Firebase Sync Active";
+        return;
+      }
+      dom.dbErrorText.textContent = message;
+      dom.dbErrorBanner.classList.add("is-visible");
+      dom.syncStatusText.textContent = "Sync Warning";
+    }
+
+    /* ========================================================================
+       5. STRICT ADMIN AUTHENTICATION & AUTHORIZATION GUARD
+       ======================================================================== */
+    function detachAllFirebaseListeners() {
+      state.unsubscribers.forEach((unsub) => {
+        if (typeof unsub === "function") {
+          try {
+            unsub();
+          } catch (_err) {
+            // Safe ignore
+          }
+        }
+      });
+      state.unsubscribers = [];
+    }
+
+    async function verifyAdminAuthorization(user) {
+      if (!user || !user.uid) return { ok: false, reason: "Not signed in." };
+
+      try {
+        const snap = await get(ref(database, `admins/${user.uid}`));
+        if (!snap.exists()) {
+          return { ok: false, reason: "Account is not listed under admins/." };
+        }
+        const val = snap.val();
+        const isBoolAdmin = val === true;
+        const isObjAdmin =
+          val &&
+          typeof val === "object" &&
+          val.active !== false &&
+          (!val.role || String(val.role).toLowerCase() === "admin");
+
+        if (!isBoolAdmin && !isObjAdmin) {
+          return { ok: false, reason: "Admin privileges are disabled." };
+        }
+        return { ok: true, record: val };
+      } catch (err) {
+        return {
+          ok: false,
+          reason: err && err.message ? err.message : "Failed to verify Admin UID."
+        };
+      }
+    }
+
+    function redirectToLogin() {
+      detachAllFirebaseListeners();
+      window.location.replace("admin-login.html");
+    }
+
+    function initSecurityGuard() {
+      onAuthStateChanged(auth, async (user) => {
+        if (state.isSigningOut) return;
+
+        if (!user) {
+          dom.authGateSub.textContent = "No active session found. Redirecting to Admin Login...";
+          redirectToLogin();
+          return;
+        }
+
+        const check = await verifyAdminAuthorization(user);
+        if (!check.ok) {
+          dom.authGateSub.textContent = `${check.reason} Signing out...`;
+          try {
+            await signOut(auth);
+          } catch (_e) {
+            // Ignore
+          }
+          redirectToLogin();
+          return;
+        }
+
+        state.adminUser = user;
+        state.adminRecord = check.record;
+
+        populateAdminProfileUI();
+        dom.appShell.classList.add("is-authorized");
+        dom.authGate.classList.add("is-hidden");
+
+        // Start real-time database listeners ONLY after authorization passes
+        if (state.unsubscribers.length === 0) {
+          subscribeToDatabaseNodes();
+        }
+      });
+    }
+
+    /* ========================================================================
+       6. DATA NORMALIZATION & MERGING
+       ======================================================================== */
+    function normalizeProduct(id, raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const regular = toNum(raw.regularPrice, 0);
+      const sale = toNum(raw.salePrice, 0);
+      const displayPrice = sale > 0 ? sale : regular;
+      return {
+        id: String(id),
+        name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : "Unnamed Product",
+        category: typeof raw.category === "string" && raw.category.trim() ? raw.category.trim() : "Other Products",
+        image: sanitizeImageUrl(raw.image),
+        price: displayPrice,
+        stock: toInt(raw.stock, 0),
+        published: raw.published === true,
+        createdAt: toNum(raw.createdAt, 0)
+      };
+    }
+
+    function normalizeOrderStatus(rawStatus) {
+      const s = String(rawStatus || "pending").trim().toLowerCase();
+      const allowed = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+      if (s === "completed") return "delivered";
+      return allowed.includes(s) ? s : "pending";
+    }
+
+    function normalizeOrder(id, raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const qty = Math.max(1, toInt(raw.quantity, 1));
+      const unitPrice = toNum(raw.unitPrice, 0);
+      const subtotal = toNum(raw.subtotal, unitPrice * qty);
+      const finalTotal = raw.finalTotal !== undefined ? toNum(raw.finalTotal, subtotal) : subtotal;
+
+      return {
+        orderId: String(raw.orderId || id),
+        customerName: typeof raw.customerName === "string" && raw.customerName.trim() ? raw.customerName.trim() : "Customer",
+        customerPhone: typeof raw.customerPhone === "string" ? raw.customerPhone.trim() : "N/A",
+        customerArea: typeof raw.customerArea === "string" ? raw.customerArea.trim() : "",
+        productName: typeof raw.productName === "string" && raw.productName.trim() ? raw.productName.trim() : "Product",
+        productId: typeof raw.productId === "string" ? raw.productId : "",
+        quantity: qty,
+        amount: finalTotal,
+        createdAt: toNum(raw.createdAt, 0),
+        method: String(raw.paymentMethod || raw.confirmationMethod || "call").toUpperCase(),
+        status: normalizeOrderStatus(raw.status)
+      };
+    }
+
+    function normalizeVoucher(id, raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const now = Date.now();
+      const expiryDate = toNum(raw.expiryDate, 0);
+      const maxUses = toInt(raw.maxUses, 0);
+      const usedCount = toInt(raw.usedCount, 0);
+      const isExpired = expiryDate > 0 && now > expiryDate;
+      const isMaxed = maxUses > 0 && usedCount >= maxUses;
+      const isActive = raw.active === true && !isExpired && !isMaxed;
+
+      return {
+        code: String(raw.code || id).toUpperCase(),
+        discountType: String(raw.discountType || "fixed").toLowerCase(),
+        discountValue: toNum(raw.discountValue, 0),
+        minimumOrder: toNum(raw.minimumOrder, 0),
+        maxUses,
+        usedCount,
+        expiryDate,
+        isExpired,
+        isActive,
+        createdAt: toNum(raw.createdAt, 0)
+      };
+    }
+
+    function rebuildMergedCustomers() {
+      const map = new Map();
+
+      // 1. Seed from customers/ node if records exist
+      state.customersRaw.forEach((c) => {
+        const key = (c.phone || c.id).toLowerCase();
+        map.set(key, {
+          id: c.id,
+          name: c.name,
+          phone: c.phone || "N/A",
+          area: c.area || "",
+          totalOrders: toInt(c.totalOrders, 0),
+          totalPurchase: toNum(c.totalPurchase, 0),
+          registeredAt: toNum(c.createdAt, 0),
+          fromOrdersCount: 0,
+          fromOrdersTotal: 0
+        });
+      });
+
+      // 2. Aggregate real order stats safely
+      state.orders.forEach((order) => {
+        const phoneKey =
+          order.customerPhone && order.customerPhone !== "N/A"
+            ? order.customerPhone.toLowerCase()
+            : `name:${order.customerName.toLowerCase()}`;
+
+        let entry = map.get(phoneKey);
+        if (!entry) {
+          entry = {
+            id: phoneKey,
+            name: order.customerName,
+            phone: order.customerPhone,
+            area: order.customerArea,
+            totalOrders: 0,
+            totalPurchase: 0,
+            registeredAt: order.createdAt,
+            fromOrdersCount: 0,
+            fromOrdersTotal: 0
+          };
+          map.set(phoneKey, entry);
+        }
+
+        if (!entry.name || entry.name === "Customer") entry.name = order.customerName;
+        if (!entry.area && order.customerArea) entry.area = order.customerArea;
+        if (order.createdAt > 0 && (entry.registeredAt === 0 || order.createdAt < entry.registeredAt)) {
+          entry.registeredAt = order.createdAt;
+        }
+
+        entry.fromOrdersCount += 1;
+        if (order.status !== "cancelled") {
+          entry.fromOrdersTotal += order.amount;
+        }
+      });
+
+      state.customersMerged = Array.from(map.values())
+        .map((c) => ({
+          ...c,
+          totalOrders: Math.max(c.totalOrders, c.fromOrdersCount),
+          totalPurchase: Math.max(c.totalPurchase, c.fromOrdersTotal)
+        }))
+        .sort((a, b) => b.totalPurchase - a.totalPurchase || b.registeredAt - a.registeredAt);
+    }
+
+    /* ========================================================================
+       7. FIREBASE REALTIME DATABASE LISTENERS
+       ======================================================================== */
+    function subscribeToDatabaseNodes() {
+      detachAllFirebaseListeners();
+      setDbError("");
+
+      const handleListenerError = (nodeName) => (err) => {
+        const msg = err && err.message ? err.message : "Database error";
+        setDbError(`Unable to sync "${nodeName}/": ${msg}`);
+      };
+
+      // 1. Settings
+      const unsubSettings = onValue(
+        ref(database, "settings"),
+        (snap) => {
+          const val = snap.exists() && typeof snap.val() === "object" ? snap.val() : {};
+          state.settings = val;
+          const threshold = toInt(val.lowStockThreshold, 5);
+          state.lowStockThreshold = threshold > 0 ? threshold : 5;
+          populateSettingsForm();
+          renderDashboardAll();
+        },
+        handleListenerError("settings")
+      );
+
+      // 2. Products
+      const unsubProducts = onValue(
+        ref(database, "products"),
+        (snap) => {
+          const arr = [];
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const p = normalizeProduct(child.key, child.val());
+              if (p) arr.push(p);
+            });
+          }
+          arr.sort((a, b) => b.createdAt - a.createdAt);
+          state.products = arr;
+          setDbError("");
+          renderDashboardAll();
+        },
+        handleListenerError("products")
+      );
+
+      // 3. Orders
+      const unsubOrders = onValue(
+        ref(database, "orders"),
+        (snap) => {
+          const arr = [];
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const o = normalizeOrder(child.key, child.val());
+              if (o) arr.push(o);
+            });
+          }
+          arr.sort((a, b) => b.createdAt - a.createdAt);
+          state.orders = arr;
+          rebuildMergedCustomers();
+          setDbError("");
+          renderDashboardAll();
+        },
+        handleListenerError("orders")
+      );
+
+      // 4. Customers
+      const unsubCustomers = onValue(
+        ref(database, "customers"),
+        (snap) => {
+          const arr = [];
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const raw = child.val();
+              if (raw && typeof raw === "object") {
+                arr.push({
+                  id: String(child.key),
+                  name: typeof raw.name === "string" && raw.name.trim() ? raw.name.trim() : "Customer",
+                  phone: typeof raw.phone === "string" ? raw.phone.trim() : (raw.mobile || ""),
+                  area: typeof raw.area === "string" ? raw.area.trim() : "",
+                  totalOrders: toInt(raw.totalOrders, 0),
+                  totalPurchase: toNum(raw.totalPurchase, 0),
+                  createdAt: toNum(raw.createdAt, 0)
+                });
+              }
+            });
+          }
+          state.customersRaw = arr;
+          rebuildMergedCustomers();
+          renderDashboardAll();
+        },
+        handleListenerError("customers")
+      );
+
+      // 5. Vouchers
+      const unsubVouchers = onValue(
+        ref(database, "vouchers"),
+        (snap) => {
+          const arr = [];
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const v = normalizeVoucher(child.key, child.val());
+              if (v) arr.push(v);
+            });
+          }
+          arr.sort((a, b) => b.createdAt - a.createdAt);
+          state.vouchers = arr;
+          renderDashboardAll();
+        },
+        handleListenerError("vouchers")
+      );
+
+      // 6. Notifications
+      const unsubNotifications = onValue(
+        ref(database, "notifications"),
+        (snap) => {
+          const arr = [];
+          if (snap.exists()) {
+            snap.forEach((child) => {
+              const raw = child.val();
+              if (raw && typeof raw === "object") {
+                arr.push({
+                  id: String(child.key),
+                  title: typeof raw.title === "string" ? raw.title : "Store Notification",
+                  message: typeof raw.message === "string" ? raw.message : "",
+                  type: typeof raw.type === "string" ? raw.type : "info",
+                  createdAt: toNum(raw.createdAt, 0),
+                  read: raw.read === true
+                });
+              }
+            });
+          }
+          arr.sort((a, b) => b.createdAt - a.createdAt);
+          state.notificationsRaw = arr;
+          renderNotifications();
+        },
+        handleListenerError("notifications")
+      );
+
+      state.unsubscribers.push(
+        unsubSettings,
+        unsubProducts,
+        unsubOrders,
+        unsubCustomers,
+        unsubVouchers,
+        unsubNotifications
+      );
+    }
+
+    /* ========================================================================
+       8. STATISTICS, ANALYTICS & CANVAS CHART ENGINE
+       ======================================================================== */
+    function computeSalesMetrics() {
+      const now = new Date();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const startOfWeek = startOfDay - 6 * 24 * 60 * 60 * 1000;
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+      const validOrders = state.orders.filter((o) => o.status !== "cancelled");
+
+      let totalSales = 0;
+      let dailySales = 0;
+      let weeklySales = 0;
+      let monthlySales = 0;
+
+      validOrders.forEach((o) => {
+        totalSales += o.amount;
+        if (o.createdAt >= startOfDay) dailySales += o.amount;
+        if (o.createdAt >= startOfWeek) weeklySales += o.amount;
+        if (o.createdAt >= startOfMonth) monthlySales += o.amount;
+      });
+
+      const avgOrderValue = validOrders.length > 0 ? totalSales / validOrders.length : 0;
+
+      return {
+        totalSales,
+        dailySales,
+        weeklySales,
+        monthlySales,
+        validOrderCount: validOrders.length,
+        avgOrderValue,
+        validOrders
+      };
+    }
+
+    function buildChartBuckets(validOrders, range) {
+      const now = new Date();
+      const buckets = [];
+
+      if (range === "daily") {
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const start = d.getTime();
+          const end = start + 86400000;
+          const label = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+          const total = validOrders
+            .filter((o) => o.createdAt >= start && o.createdAt < end)
+            .reduce((s, o) => s + o.amount, 0);
+          buckets.push({ label, value: total });
+        }
+      } else if (range === "weekly") {
+        for (let w = 3; w >= 0; w--) {
+          const endDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 - w * 7);
+          const startDay = new Date(endDay.getTime() - 7 * 86400000);
+          const label = `Wk ${4 - w}`;
+          const total = validOrders
+            .filter((o) => o.createdAt >= startDay.getTime() && o.createdAt < endDay.getTime())
+            .reduce((s, o) => s + o.amount, 0);
+          buckets.push({ label, value: total });
+        }
+      } else {
+        for (let m = 5; m >= 0; m--) {
+          const start = new Date(now.getFullYear(), now.getMonth() - m, 1);
+          const end = new Date(now.getFullYear(), now.getMonth() - m + 1, 1);
+          const label = start.toLocaleDateString("en-US", { month: "short" });
+          const total = validOrders
+            .filter((o) => o.createdAt >= start.getTime() && o.createdAt < end.getTime())
+            .reduce((s, o) => s + o.amount, 0);
+          buckets.push({ label, value: total });
+        }
+      }
+
+      return buckets;
+    }
+
+    function drawBarChart(canvasEl, buckets) {
+      const parent = canvasEl.parentElement;
+      if (!parent) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+      const width = Math.max(260, rect.width - 24);
+      const height = Math.max(180, rect.height - 24);
+
+      canvasEl.width = width * dpr;
+      canvasEl.height = height * dpr;
+      canvasEl.style.width = `${width}px`;
+      canvasEl.style.height = `${height}px`;
+
+      const ctx = canvasEl.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 52;
+      const padRight = 14;
+      const padTop = 18;
+      const padBottom = 30;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const maxVal = Math.max(1, ...buckets.map((b) => b.value));
+
+      // Horizontal Grid Lines & Y Labels
+      ctx.strokeStyle = "#e2ebe5";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 11px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const gridSteps = 4;
+      for (let i = 0; i <= gridSteps; i++) {
+        const y = padTop + chartH - (chartH * i) / gridSteps;
+        const val = (maxVal * i) / gridSteps;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        const shortVal =
+          val >= 1000 ? `${CURRENCY}${(val / 1000).toFixed(1)}k` : `${CURRENCY}${Math.round(val)}`;
+        ctx.fillText(shortVal, padLeft - 8, y);
+      }
+
+      // Bars
+      const slotW = chartW / buckets.length;
+      const barW = Math.min(44, Math.max(14, slotW * 0.56));
+
+      buckets.forEach((b, idx) => {
+        const barH = b.value > 0 ? Math.max(4, (b.value / maxVal) * chartH) : 0;
+        const x = padLeft + idx * slotW + (slotW - barW) / 2;
+        const y = padTop + chartH - barH;
+
+        if (barH > 0) {
+          const grad = ctx.createLinearGradient(x, y, x, padTop + chartH);
+          grad.addColorStop(0, "#198754");
+          grad.addColorStop(1, "#0f5132");
+          ctx.fillStyle = grad;
+
+          const r = Math.min(6, barW / 2, barH);
+          ctx.beginPath();
+          ctx.moveTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.lineTo(x + barW - r, y);
+          ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+          ctx.lineTo(x + barW, padTop + chartH);
+          ctx.lineTo(x, padTop + chartH);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // X Axis Label
+        ctx.fillStyle = "#475569";
+        ctx.font = "700 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(b.label, x + barW / 2, padTop + chartH + 8);
+      });
+    }
+
+    function renderSalesCharts() {
+      const metrics = computeSalesMetrics();
+
+      dom.kpiDailySales.textContent = formatBDT(metrics.dailySales);
+      dom.kpiWeeklySales.textContent = formatBDT(metrics.weeklySales);
+      dom.kpiMonthlySales.textContent = formatBDT(metrics.monthlySales);
+      dom.kpiAvgOrder.textContent = formatBDT(metrics.avgOrderValue);
+
+      dom.analyticsTotalSales.textContent = formatBDT(metrics.totalSales);
+      dom.analyticsDailySales.textContent = formatBDT(metrics.dailySales);
+      dom.analyticsWeeklySales.textContent = formatBDT(metrics.weeklySales);
+      dom.analyticsMonthlySales.textContent = formatBDT(metrics.monthlySales);
+      dom.analyticsTotalOrders.textContent = String(state.orders.length);
+      dom.analyticsAvgOrder.textContent = formatBDT(metrics.avgOrderValue);
+
+      if (metrics.validOrders.length === 0) {
+        dom.dashboardChartWrap.style.display = "none";
+        dom.dashboardChartEmpty.style.display = "flex";
+        dom.fullAnalyticsChartWrap.style.display = "none";
+        dom.fullAnalyticsEmpty.style.display = "flex";
+      } else {
+        dom.dashboardChartWrap.style.display = "block";
+        dom.dashboardChartEmpty.style.display = "none";
+        const dashBuckets = buildChartBuckets(metrics.validOrders, state.chartRange);
+        drawBarChart(dom.dashboardSalesCanvas, dashBuckets);
+
+        if (state.activeView === "analytics") {
+          dom.fullAnalyticsChartWrap.style.display = "block";
+          dom.fullAnalyticsEmpty.style.display = "none";
+          const fullBuckets = buildChartBuckets(metrics.validOrders, state.analyticsRange);
+          drawBarChart(dom.fullAnalyticsCanvas, fullBuckets);
+        }
+      }
+
+      // Order Status Breakdown
+      const statuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
+      dom.analyticsStatusGrid.textContent = "";
+      statuses.forEach((st) => {
+        const count = state.orders.filter((o) => o.status === st).length;
+        const box = document.createElement("div");
+        box.className = "mini-kpi";
+        const lbl = document.createElement("div");
+        lbl.className = "mini-kpi-label";
+        lbl.textContent = st;
+        const val = document.createElement("div");
+        val.className = "mini-kpi-val";
+        val.textContent = String(count);
+        box.appendChild(lbl);
+        box.appendChild(val);
+        dom.analyticsStatusGrid.appendChild(box);
+      });
+    }
+
+    /* ========================================================================
+       9. RENDERING ALL DASHBOARD SECTIONS (SAFE DOM ONLY)
+       ======================================================================== */
+    function renderTopStats() {
+      const totalProducts = state.products.length;
+      const publishedProducts = state.products.filter((p) => p.published).length;
+      const lowStockProducts = state.products.filter(
+        (p) => p.stock > 0 && p.stock <= state.lowStockThreshold
+      );
+      const outOfStockProducts = state.products.filter((p) => p.stock <= 0);
+
+      const totalOrders = state.orders.length;
+      const pendingOrders = state.orders.filter((o) => o.status === "pending").length;
+      const completedOrders = state.orders.filter((o) => o.status === "delivered").length;
+
+      const activeVouchers = state.vouchers.filter((v) => v.isActive).length;
+      const metrics = computeSalesMetrics();
+
+      dom.statTotalProducts.textContent = String(totalProducts);
+      dom.statProductsSub.textContent = `${publishedProducts} published`;
+      dom.sidebarProductsBadge.textContent = String(totalProducts);
+
+      dom.statTotalOrders.textContent = String(totalOrders);
+      dom.statOrdersSub.textContent = `${metrics.validOrderCount} active/valid`;
+
+      dom.statPendingOrders.textContent = String(pendingOrders);
+      dom.sidebarPendingBadge.textContent = String(pendingOrders);
+
+      dom.statCompletedOrders.textContent = String(completedOrders);
+      dom.statTotalCustomers.textContent = String(state.customersMerged.length);
+      dom.statTotalSales.textContent = formatBDT(metrics.totalSales);
+
+      const lowAndOutCount = lowStockProducts.length + outOfStockProducts.length;
+      dom.statLowStockCount.textContent = String(lowAndOutCount);
+      dom.statLowStockThresholdLabel.textContent = `Stock ≤ ${state.lowStockThreshold} units`;
+
+      dom.statActiveVouchers.textContent = String(activeVouchers);
+      dom.statVouchersSub.textContent = `${state.vouchers.length} total vouchers`;
+    }
+
+    function renderProductOverviewAndLowStock() {
+      const total = state.products.length;
+      const published = state.products.filter((p) => p.published).length;
+      const outList = state.products.filter((p) => p.stock <= 0);
+      const lowList = state.products.filter(
+        (p) => p.stock > 0 && p.stock <= state.lowStockThreshold
+      );
+
+      dom.prodOverviewTotal.textContent = String(total);
+      dom.prodOverviewPublished.textContent = String(published);
+      dom.prodOverviewOut.textContent = String(outList.length);
+      dom.prodOverviewLow.textContent = String(lowList.length);
+
+      // Recently Added Products Table
+      dom.recentProductsTbody.textContent = "";
+      if (state.products.length === 0) {
+        dom.recentProductsTableWrap.style.display = "none";
+        dom.recentProductsEmpty.style.display = "flex";
+      } else {
+        dom.recentProductsTableWrap.style.display = "block";
+        dom.recentProductsEmpty.style.display = "none";
+
+        const frag = document.createDocumentFragment();
+        state.products.slice(0, 6).forEach((p) => {
+          const tr = document.createElement("tr");
+
+          const tdProd = document.createElement("td");
+          const cellWrap = document.createElement("div");
+          cellWrap.className = "table-prod-cell";
+          const img = document.createElement("img");
+          img.className = "table-thumb";
+          img.src = p.image;
+          img.alt = p.name;
+          img.addEventListener("error", () => { img.src = FALLBACK_SVG; });
+          const nameSpan = document.createElement("strong");
+          nameSpan.textContent = p.name;
+          cellWrap.appendChild(img);
+          cellWrap.appendChild(nameSpan);
+          tdProd.appendChild(cellWrap);
+
+          const tdCat = document.createElement("td");
+          tdCat.textContent = p.category;
+
+          const tdPrice = document.createElement("td");
+          tdPrice.textContent = formatBDT(p.price);
+
+          const tdStock = document.createElement("td");
+          tdStock.textContent = String(p.stock);
+
+          const tdStatus = document.createElement("td");
+          const badge = document.createElement("span");
+          if (p.stock <= 0) {
+            badge.className = "status-badge badge-out";
+            badge.textContent = "Out of Stock";
+          } else if (p.published) {
+            badge.className = "status-badge badge-published";
+            badge.textContent = "Published";
+          } else {
+            badge.className = "status-badge badge-draft";
+            badge.textContent = "Unpublished";
+          }
+          tdStatus.appendChild(badge);
+
+          const tdAction = document.createElement("td");
+          const editLink = document.createElement("a");
+          editLink.href = `manage-products.html?edit=${encodeURIComponent(p.id)}`;
+          editLink.className = "btn-sm-outline";
+          editLink.textContent = "Edit Product";
+          tdAction.appendChild(editLink);
+
+          tr.appendChild(tdProd);
+          tr.appendChild(tdCat);
+          tr.appendChild(tdPrice);
+          tr.appendChild(tdStock);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdAction);
+          frag.appendChild(tr);
+        });
+        dom.recentProductsTbody.appendChild(frag);
+      }
+
+      // Low Stock Alert List
+      const alertItems = [...outList, ...lowList];
+      dom.lowStockList.textContent = "";
+
+      if (alertItems.length === 0) {
+        dom.lowStockWarningStrip.classList.remove("is-visible");
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const t = document.createElement("div");
+        t.className = "empty-state-title";
+        t.textContent = "All Products Well Stocked";
+        const d = document.createElement("div");
+        d.className = "empty-state-desc";
+        d.textContent = `No products are currently at or below ${state.lowStockThreshold} units.`;
+        empty.appendChild(t);
+        empty.appendChild(d);
+        dom.lowStockList.appendChild(empty);
+      } else {
+        dom.lowStockWarningText.textContent =
+          `${alertItems.length} product(s) require stock attention (threshold ≤ ${state.lowStockThreshold}).`;
+        dom.lowStockWarningStrip.classList.add("is-visible");
+
+        const frag = document.createDocumentFragment();
+        alertItems.slice(0, 6).forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "stack-row";
+
+          const left = document.createElement("div");
+          left.className = "stack-row-left";
+          const img = document.createElement("img");
+          img.className = "table-thumb";
+          img.src = p.image;
+          img.alt = p.name;
+          img.addEventListener("error", () => { img.src = FALLBACK_SVG; });
+
+          const info = document.createElement("div");
+          info.style.minWidth = "0";
+          const title = document.createElement("div");
+          title.className = "stack-title";
+          title.textContent = p.name;
+          const sub = document.createElement("div");
+          sub.className = "stack-sub";
+          sub.textContent = `Available Stock: ${p.stock} unit(s)`;
+          info.appendChild(title);
+          info.appendChild(sub);
+
+          left.appendChild(img);
+          left.appendChild(info);
+
+          const status = document.createElement("span");
+          status.className = `status-badge ${p.stock <= 0 ? "badge-out" : "badge-low"}`;
+          status.textContent = p.stock <= 0 ? "Out of Stock" : "Low Stock";
+
+          row.appendChild(left);
+          row.appendChild(status);
+          frag.appendChild(row);
+        });
+        dom.lowStockList.appendChild(frag);
+      }
+    }
+
+    function renderRecentOrders() {
+      dom.recentOrdersTbody.textContent = "";
+      if (state.orders.length === 0) {
+        dom.recentOrdersTableWrap.style.display = "none";
+        dom.recentOrdersEmpty.style.display = "flex";
+        return;
+      }
+
+      dom.recentOrdersTableWrap.style.display = "block";
+      dom.recentOrdersEmpty.style.display = "none";
+
+      const frag = document.createDocumentFragment();
+      state.orders.slice(0, 8).forEach((o) => {
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        tdId.className = "mono-id";
+        tdId.textContent = o.orderId;
+
+        const tdCust = document.createElement("td");
+        tdCust.textContent = o.customerName;
+
+        const tdPhone = document.createElement("td");
+        tdPhone.textContent = o.customerPhone;
+
+        const tdProd = document.createElement("td");
+        tdProd.textContent = `${o.productName} (x${o.quantity})`;
+
+        const tdAmount = document.createElement("td");
+        const strongAmt = document.createElement("strong");
+        strongAmt.textContent = formatBDT(o.amount);
+        tdAmount.appendChild(strongAmt);
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = formatDate(o.createdAt);
+
+        const tdMethod = document.createElement("td");
+        tdMethod.textContent = o.method;
+
+        const tdStatus = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = `status-badge badge-${o.status}`;
+        badge.textContent = o.status;
+        tdStatus.appendChild(badge);
+
+        tr.appendChild(tdId);
+        tr.appendChild(tdCust);
+        tr.appendChild(tdPhone);
+        tr.appendChild(tdProd);
+        tr.appendChild(tdAmount);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdMethod);
+        tr.appendChild(tdStatus);
+        frag.appendChild(tr);
+      });
+
+      dom.recentOrdersTbody.appendChild(frag);
+    }
+
+    function renderVoucherOverview() {
+      const total = state.vouchers.length;
+      const active = state.vouchers.filter((v) => v.isActive).length;
+      const expired = state.vouchers.filter((v) => v.isExpired).length;
+
+      dom.voucherOverviewTotal.textContent = String(total);
+      dom.voucherOverviewActive.textContent = String(active);
+      dom.voucherOverviewExpired.textContent = String(expired);
+
+      dom.recentVouchersList.textContent = "";
+      if (state.vouchers.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const t = document.createElement("div");
+        t.className = "empty-state-title";
+        t.textContent = "No Vouchers Created Yet";
+        const d = document.createElement("div");
+        d.className = "empty-state-desc";
+        d.textContent = "Create promotional percentage or fixed BDT discount codes in Vouchers.";
+        empty.appendChild(t);
+        empty.appendChild(d);
+        dom.recentVouchersList.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      state.vouchers.slice(0, 5).forEach((v) => {
+        const row = document.createElement("div");
+        row.className = "stack-row";
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "stack-title mono-id";
+        title.textContent = v.code;
+
+        const discountTxt =
+          v.discountType === "percentage"
+            ? `${v.discountValue}% OFF`
+            : `${formatBDT(v.discountValue)} OFF`;
+        const sub = document.createElement("div");
+        sub.className = "stack-sub";
+        sub.textContent = `${discountTxt} • Uses: ${v.usedCount}/${v.maxUses || "∞"}`;
+
+        left.appendChild(title);
+        left.appendChild(sub);
+
+        const badge = document.createElement("span");
+        if (v.isActive) {
+          badge.className = "status-badge badge-published";
+          badge.textContent = "Active";
+        } else if (v.isExpired) {
+          badge.className = "status-badge badge-cancelled";
+          badge.textContent = "Expired";
+        } else {
+          badge.className = "status-badge badge-draft";
+          badge.textContent = "Inactive";
+        }
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        frag.appendChild(row);
+      });
+      dom.recentVouchersList.appendChild(frag);
+    }
+
+    function renderNotifications() {
+      const alerts = [];
+
+      // Operational Live Alerts derived from Firebase state
+      const pendingOrders = state.orders.filter((o) => o.status === "pending");
+      if (pendingOrders.length > 0) {
+        alerts.push({
+          title: `${pendingOrders.length} Pending Order(s)`,
+          message: `Latest pending order from ${pendingOrders[0].customerName} (${formatBDT(pendingOrders[0].amount)}).`,
+          badge: "Order Alert",
+          badgeClass: "badge-pending"
+        });
+      }
+
+      const lowStockCount = state.products.filter(
+        (p) => p.stock <= state.lowStockThreshold
+      ).length;
+      if (lowStockCount > 0) {
+        alerts.push({
+          title: `${lowStockCount} Low / Out-of-Stock Product(s)`,
+          message: `Review inventory items at or below ${state.lowStockThreshold} units.`,
+          badge: "Stock Alert",
+          badgeClass: "badge-out"
+        });
+      }
+
+      // Database notifications/ node entries
+      state.notificationsRaw.slice(0, 5).forEach((n) => {
+        alerts.push({
+          title: n.title,
+          message: n.message || formatDateTime(n.createdAt),
+          badge: n.type,
+          badgeClass: n.type === "warning" ? "badge-pending" : "badge-confirmed"
+        });
+      });
+
+      const count = alerts.length;
+      dom.notifBadgeCount.textContent = `${count} active`;
+      dom.topbarNotifCount.textContent = String(count);
+      dom.topbarNotifCount.classList.toggle("is-visible", count > 0);
+
+      dom.notificationsList.textContent = "";
+      if (count === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        const t = document.createElement("div");
+        t.className = "empty-state-title";
+        t.textContent = "No Notifications";
+        const d = document.createElement("div");
+        d.className = "empty-state-desc";
+        d.textContent = "New orders, low stock warnings, and store alerts will appear here automatically.";
+        empty.appendChild(t);
+        empty.appendChild(d);
+        dom.notificationsList.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      alerts.slice(0, 6).forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "stack-row";
+
+        const left = document.createElement("div");
+        left.style.minWidth = "0";
+        const title = document.createElement("div");
+        title.className = "stack-title";
+        title.textContent = a.title;
+        const msg = document.createElement("div");
+        msg.className = "stack-sub";
+        msg.textContent = a.message;
+        left.appendChild(title);
+        left.appendChild(msg);
+
+        const badge = document.createElement("span");
+        badge.className = `status-badge ${a.badgeClass}`;
+        badge.textContent = a.badge;
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        frag.appendChild(row);
+      });
+      dom.notificationsList.appendChild(frag);
+    }
+
+    function openCustomerModal(customer) {
+      dom.customerModalBody.textContent = "";
+
+      const rows = [
+        ["Customer Name", customer.name],
+        ["Mobile Number", customer.phone],
+        ["Barisal Area", customer.area || "Not specified"],
+        ["Total Orders", String(customer.totalOrders)],
+        ["Total Purchase Amount", formatBDT(customer.totalPurchase)],
+        ["Registration / First Order", formatDate(customer.registeredAt)]
+      ];
+
+      rows.forEach(([label, val]) => {
+        const row = document.createElement("div");
+        row.className = "stack-row";
+        const l = document.createElement("span");
+        l.style.fontSize = "13px";
+        l.style.color = "var(--text-500)";
+        l.textContent = label;
+        const v = document.createElement("strong");
+        v.style.fontSize = "13px";
+        v.textContent = val;
+        row.appendChild(l);
+        row.appendChild(v);
+        dom.customerModalBody.appendChild(row);
+      });
+
+      dom.customerModal.classList.add("is-open");
+      dom.customerModal.setAttribute("aria-hidden", "false");
+    }
+
+    function renderCustomersTables() {
+      const q = state.customerSearchQuery.trim().toLowerCase();
+      const filtered = state.customersMerged.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q)
+        );
+      });
+
+      dom.customersPageTotalCount.textContent = String(state.customersMerged.length);
+
+      const populateTable = (tbody, wrap, emptyEl, limit = 50) => {
+        tbody.textContent = "";
+        if (filtered.length === 0) {
+          wrap.style.display = "none";
+          emptyEl.style.display = "flex";
+          return;
+        }
+        wrap.style.display = "block";
+        emptyEl.style.display = "none";
+
+        const frag = document.createDocumentFragment();
+        filtered.slice(0, limit).forEach((c) => {
+          const tr = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          const strong = document.createElement("strong");
+          strong.textContent = c.name;
+          tdName.appendChild(strong);
+
+          const tdPhone = document.createElement("td");
+          tdPhone.textContent = c.phone;
+
+          const tdOrders = document.createElement("td");
+          tdOrders.textContent = String(c.totalOrders);
+
+          const tdTotal = document.createElement("td");
+          tdTotal.textContent = formatBDT(c.totalPurchase);
+
+          const tdDate = document.createElement("td");
+          tdDate.textContent = formatDate(c.registeredAt);
+
+          const tdAct = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-sm-outline";
+          btn.textContent = "View";
+          btn.addEventListener("click", () => openCustomerModal(c));
+          tdAct.appendChild(btn);
+
+          tr.appendChild(tdName);
+          tr.appendChild(tdPhone);
+          tr.appendChild(tdOrders);
+          tr.appendChild(tdTotal);
+          tr.appendChild(tdDate);
+          tr.appendChild(tdAct);
+          frag.appendChild(tr);
+        });
+        tbody.appendChild(frag);
+      };
+
+      populateTable(
+        dom.overviewCustomersTbody,
+        dom.overviewCustomersTableWrap,
+        dom.overviewCustomersEmpty,
+        6
+      );
+      populateTable(
+        dom.fullCustomersTbody,
+        dom.fullCustomersTableWrap,
+        dom.fullCustomersEmpty,
+        100
+      );
+    }
+
+    function renderDashboardAll() {
+      renderTopStats();
+      renderSalesCharts();
+      renderProductOverviewAndLowStock();
+      renderRecentOrders();
+      renderVoucherOverview();
+      renderCustomersTables();
+      renderNotifications();
+    }
+
+    /* ========================================================================
+       10. WEBSITE SETTINGS & ADMIN PROFILE
+       ======================================================================== */
+    function populateSettingsForm() {
+      const s = state.settings || {};
+      dom.settingStoreName.value = typeof s.storeName === "string" && s.storeName ? s.storeName : "RBR POLTI HOUSE";
+      dom.settingLocation.value = typeof s.location === "string" && s.location ? s.location : "Barisal, Bangladesh";
+      dom.settingLowStockThreshold.value = String(state.lowStockThreshold);
+      dom.settingWhatsapp.value = typeof s.whatsappNumber === "string" ? s.whatsappNumber : "";
+      dom.settingSupportPhone.value = typeof s.supportPhone === "string" ? s.supportPhone : "";
+      dom.settingSupportEmail.value = typeof s.supportEmail === "string" ? s.supportEmail : "";
+      dom.settingNotice.value = typeof s.announcementText === "string" ? s.announcementText : "";
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      const threshold = toInt(dom.settingLowStockThreshold.value, 5);
+      if (threshold < 1) {
+        showToast("Invalid Threshold", "Low stock threshold must be at least 1.", "error");
+        return;
+      }
+
+      dom.saveSettingsBtn.disabled = true;
+      dom.saveSettingsBtn.textContent = "Saving...";
+
+      try {
+        await update(ref(database, "settings"), {
+          storeName: dom.settingStoreName.value.trim() || "RBR POLTI HOUSE",
+          location: dom.settingLocation.value.trim() || "Barisal, Bangladesh",
+          lowStockThreshold: threshold,
+          whatsappNumber: dom.settingWhatsapp.value.trim().replace(/[^\d]/g, ""),
+          supportPhone: dom.settingSupportPhone.value.trim(),
+          supportEmail: dom.settingSupportEmail.value.trim(),
+          announcementText: dom.settingNotice.value.trim(),
+          updatedAt: serverTimestamp(),
+          updatedBy: state.adminUser ? state.adminUser.uid : ""
+        });
+
+        showToast("Settings Saved", "Website settings updated in Firebase Realtime Database.", "success");
+      } catch (err) {
+        showToast(
+          "Save Failed",
+          err && err.message ? err.message : "Could not save settings.",
+          "error"
+        );
+      } finally {
+        dom.saveSettingsBtn.disabled = false;
+        dom.saveSettingsBtn.textContent = "Save Website Settings";
+      }
+    }
+
+    function populateAdminProfileUI() {
+      const user = state.adminUser;
+      const rec = state.adminRecord;
+      if (!user) return;
+
+      const email = user.email || "Admin Account";
+      const initials = email.slice(0, 2).toUpperCase();
+      const role =
+        rec && typeof rec === "object" && rec.role ? String(rec.role) : "Admin";
+
+      dom.topbarAvatarInitials.textContent = initials;
+      dom.topbarProfileLabel.textContent = email.split("@")[0] || "Admin";
+      dom.profileAvatarLg.textContent = initials;
+      dom.profileDisplayTitle.textContent = `RBR POLTI HOUSE — ${role.toUpperCase()}`;
+      dom.profileEmailSub.textContent = email;
+      dom.profileUidText.textContent = user.uid;
+      dom.profileRoleText.textContent = role;
+      dom.profileAuthEmailText.textContent = email;
+      dom.profileLastLoginText.textContent = user.metadata?.lastSignInTime
+        ? new Date(user.metadata.lastSignInTime).toLocaleString("en-GB")
+        : "Active Session";
+    }
+
+    /* ========================================================================
+       11. VIEW SWITCHING, SIDEBAR, CLOCK & LOGOUT
+       ======================================================================== */
+    function switchView(viewName) {
+      state.activeView = viewName;
+      document.querySelectorAll(".view-pane").forEach((pane) => {
+        pane.classList.toggle("is-active", pane.id === `view-${viewName}`);
+      });
+      document.querySelectorAll("[data-view-target]").forEach((btn) => {
+        if (btn.classList.contains("nav-item")) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-view-target") === viewName);
+        }
+      });
+      closeSidebar();
+      if (viewName === "analytics") {
+        renderSalesCharts();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openSidebar() {
+      dom.sidebar.classList.add("is-open");
+      dom.sidebarBackdrop.classList.add("is-open");
+      document.body.classList.add("no-scroll");
+    }
+
+    function closeSidebar() {
+      dom.sidebar.classList.remove("is-open");
+      dom.sidebarBackdrop.classList.remove("is-open");
+      document.body.classList.remove("no-scroll");
+    }
+
+    function openLogoutModal() {
+      dom.logoutModal.classList.add("is-open");
+      dom.logoutModal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLogoutModal() {
+      dom.logoutModal.classList.remove("is-open");
+      dom.logoutModal.setAttribute("aria-hidden", "true");
+    }
+
+    async function performAdminLogout() {
+      state.isSigningOut = true;
+      dom.confirmLogoutBtn.disabled = true;
+      dom.confirmLogoutBtn.textContent = "Signing Out...";
+
+      try {
+        detachAllFirebaseListeners();
+        await signOut(auth);
+      } catch (_err) {
+        // Proceed to login redirect regardless
+      } finally {
+        window.location.replace("admin-login.html");
+      }
+    }
+
+    function startLiveClock() {
+      const updateClock = () => {
+        dom.liveDateTimeText.textContent = new Date().toLocaleString("en-GB", {
+          weekday: "short",
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
+      };
+      updateClock();
+      state.clockIntervalId = window.setInterval(updateClock, 1000);
+    }
+
+    /* ========================================================================
+       12. EVENT BINDINGS & INIT
+       ======================================================================== */
+    function bindEvents() {
+      dom.openSidebarBtn.addEventListener("click", openSidebar);
+      dom.closeSidebarBtn.addEventListener("click", closeSidebar);
+      dom.sidebarBackdrop.addEventListener("click", closeSidebar);
+
+      document.querySelectorAll("[data-view-target]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-view-target");
+          if (target) switchView(target);
+        });
+      });
+
+      dom.topbarProfileBtn.addEventListener("click", () => switchView("profile"));
+      dom.topbarNotifBtn.addEventListener("click", () => {
+        switchView("dashboard");
+        window.setTimeout(() => {
+          dom.notificationsPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      });
+
+      // Chart range controls
+      document.querySelectorAll("[data-chart-range]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.chartRange = btn.getAttribute("data-chart-range");
+          document.querySelectorAll("[data-chart-range]").forEach((b) =>
+            b.classList.toggle("is-active", b === btn)
+          );
+          renderSalesCharts();
+        });
+      });
+
+      document.querySelectorAll("[data-analytics-range]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.analyticsRange = btn.getAttribute("data-analytics-range");
+          document.querySelectorAll("[data-analytics-range]").forEach((b) =>
+            b.classList.toggle("is-active", b === btn)
+          );
+          renderSalesCharts();
+        });
+      });
+
+      // Synchronized customer search inputs
+      const onCustomerSearch = (val) => {
+        state.customerSearchQuery = val;
+        if (dom.overviewCustomerSearch.value !== val) dom.overviewCustomerSearch.value = val;
+        if (dom.fullCustomerSearch.value !== val) dom.fullCustomerSearch.value = val;
+        renderCustomersTables();
+      };
+      dom.overviewCustomerSearch.addEventListener("input", (e) => onCustomerSearch(e.target.value));
+      dom.fullCustomerSearch.addEventListener("input", (e) => onCustomerSearch(e.target.value));
+
+      // Website settings save
+      dom.settingsForm.addEventListener("submit", handleSaveSettings);
+
+      // Retry sync
+      dom.retrySyncBtn.addEventListener("click", () => {
+        if (state.adminUser) subscribeToDatabaseNodes();
+      });
+
+      // Customer modal close
+      dom.closeCustomerModalBtn.addEventListener("click", () => {
+        dom.customerModal.classList.remove("is-open");
+        dom.customerModal.setAttribute("aria-hidden", "true");
+      });
+      dom.customerModal.addEventListener("click", (e) => {
+        if (e.target === dom.customerModal) {
+          dom.customerModal.classList.remove("is-open");
+          dom.customerModal.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // Logout flow
+      dom.sidebarLogoutBtn.addEventListener("click", openLogoutModal);
+      dom.topbarLogoutBtn.addEventListener("click", openLogoutModal);
+      dom.closeLogoutModalBtn.addEventListener("click", closeLogoutModal);
+      dom.cancelLogoutBtn.addEventListener("click", closeLogoutModal);
+      dom.logoutModal.addEventListener("click", (e) => {
+        if (e.target === dom.logoutModal) closeLogoutModal();
+      });
+      dom.confirmLogoutBtn.addEventListener("click", performAdminLogout);
+
+      // Responsive canvas redraw on resize
+      window.addEventListener("resize", () => {
+        if (state.adminUser) renderSalesCharts();
+      });
+
+      window.addEventListener("beforeunload", () => {
+        detachAllFirebaseListeners();
+        if (state.clockIntervalId) window.clearInterval(state.clockIntervalId);
+      });
+    }
+
+    function initDashboard() {
+      startLiveClock();
+      bindEvents();
+      initSecurityGuard();
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
