@@ -1,0 +1,3164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#052e16" />
+  <title>Add Product | RBR POLTI HOUSE — Admin Product Management</title>
+  <style>
+    /* ==========================================================================
+       RBR POLTI HOUSE — DESIGN TOKENS (WHITE + DARK GREEN THEME)
+       ========================================================================== */
+    :root {
+      --green-950: #042412;
+      --green-900: #08381d;
+      --green-800: #0f5132;
+      --green-700: #146c43;
+      --green-600: #198754;
+      --green-500: #22c55e;
+      --green-400: #4ade80;
+      --green-200: #bbf7d0;
+      --green-100: #dcfce7;
+      --green-50: #f0fdf4;
+
+      --bg-page: #f4f8f5;
+      --surface: #ffffff;
+      --surface-soft: #f8fbf9;
+      --surface-muted: #edf3ef;
+
+      --text-900: #0f172a;
+      --text-800: #1e293b;
+      --text-700: #334155;
+      --text-600: #475569;
+      --text-500: #64748b;
+      --text-400: #94a3b8;
+
+      --border-light: #e2ebe5;
+      --border-medium: #cbd8d0;
+
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --danger: #dc2626;
+
+      --info-bg: #e0f2fe;
+      --info-text: #075985;
+
+      --shadow-xs: 0 1px 3px rgba(4, 36, 18, 0.05);
+      --shadow-sm: 0 4px 14px rgba(4, 36, 18, 0.06);
+      --shadow-md: 0 10px 30px rgba(4, 36, 18, 0.08);
+      --shadow-lg: 0 20px 50px rgba(4, 36, 18, 0.14);
+
+      --radius-xs: 6px;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+      --transition-base: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-900);
+      line-height: 1.55;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    :focus-visible {
+      outline: 2px solid var(--green-600);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       AUTH SECURITY GATE
+       ========================================================================== */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: linear-gradient(135deg, var(--green-950), var(--green-800), var(--green-700));
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 14px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .auth-gate.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--green-400);
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .app-shell {
+      display: none;
+    }
+
+    .app-shell.is-authorized {
+      display: block;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+
+    .header-inner {
+      min-height: 70px;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(25, 135, 84, 0.25);
+      flex-shrink: 0;
+    }
+
+    .page-heading-top {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green-950);
+      line-height: 1.2;
+    }
+
+    .page-sub-top {
+      font-size: 12px;
+      color: var(--green-700);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-medium);
+      background-color: var(--surface);
+      color: var(--text-800);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--green-600);
+      color: var(--green-800);
+      background-color: var(--green-50);
+    }
+
+    .btn-green {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--green-800), var(--green-600));
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(25, 135, 84, 0.24);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(25, 135, 84, 0.32);
+    }
+
+    .btn-green:disabled,
+    .btn-outline:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--danger-border);
+      background-color: #fffafa;
+      color: var(--danger-text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT: FORM COLUMN + LIVE PREVIEW STICKY SIDEBAR
+       ========================================================================== */
+    .workspace {
+      padding: 22px 0 40px;
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      box-shadow: var(--shadow-sm);
+      animation: fadeUp 0.35s var(--transition-base) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background-color: var(--green-50);
+      border: 1px solid var(--green-200);
+      color: var(--green-800);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--green-950);
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-500);
+    }
+
+    /* ==========================================================================
+       FORM CONTROLS
+       ========================================================================== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-800);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .req { color: var(--danger); }
+
+    .control,
+    .textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-medium);
+      background-color: var(--surface-soft);
+      font-size: 14px;
+      color: var(--text-900);
+      transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .control:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--green-600);
+      background-color: var(--surface);
+      box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.13);
+    }
+
+    .control.is-invalid,
+    .textarea.is-invalid {
+      border-color: var(--danger);
+      background-color: #fffafa;
+    }
+
+    .control[readonly] {
+      background-color: var(--surface-muted);
+      color: var(--text-600);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-with-btn .control {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-500);
+    }
+
+    .field-error {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .field-error.is-visible {
+      display: block;
+    }
+
+    /* Custom Category Add Row */
+    .custom-cat-box {
+      display: none;
+      margin-top: 6px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--green-50);
+      border: 1px dashed var(--green-400);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .custom-cat-box.is-visible {
+      display: flex;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border-light);
+    }
+
+    .toggle-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-900);
+    }
+
+    .toggle-desc {
+      font-size: 12px;
+      color: var(--text-500);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      border-radius: var(--radius-full);
+      transition: background-color 0.22s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+      transition: transform 0.22s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--green-600);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* ==========================================================================
+       IMAGE UPLOAD & HOSTING SYSTEM
+       ========================================================================== */
+    .upload-provider-bar {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--green-50);
+      border: 1px solid var(--green-200);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-medium);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-soft);
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--green-600);
+      background-color: var(--green-50);
+    }
+
+    .upload-progress-wrap {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .upload-progress-wrap.is-visible {
+      display: flex;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--green-700), var(--green-500));
+      transition: width 0.2s ease;
+    }
+
+    .main-image-preview-box {
+      display: none;
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-muted);
+      max-width: 320px;
+    }
+
+    .main-image-preview-box.is-visible {
+      display: block;
+    }
+
+    .main-image-preview-box img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+
+    .image-overlay-actions {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      background-color: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid var(--border-light);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .gallery-item {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background-color: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .gallery-item-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border-light);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .gallery-item-actions button {
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .gallery-item-actions button:first-child {
+      border-right: 1px solid var(--border-light);
+      color: var(--green-800);
+    }
+
+    .gallery-item-actions button:last-child {
+      color: var(--danger);
+    }
+
+    /* ==========================================================================
+       PRICING SUMMARY & DISCOUNT PILL
+       ========================================================================== */
+    .pricing-highlight-strip {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--green-50), #ffffff);
+      border: 1px solid var(--green-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .price-pill-badge {
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--danger);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       FREE DELIVERY CONDITIONS BOX
+       ========================================================================== */
+    .free-delivery-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--green-50);
+      border: 1px solid var(--green-200);
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .free-delivery-panel.is-visible {
+      display: flex;
+    }
+
+    .condition-option-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .condition-check-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-900);
+      cursor: pointer;
+    }
+
+    .condition-check-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--green-600);
+    }
+
+    .free-delivery-preview-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--green-800);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       DYNAMIC SPECIFICATIONS
+       ========================================================================== */
+    .specs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       LIVE CUSTOMER CARD PREVIEW
+       ========================================================================== */
+    .preview-card-shell {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background-color: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background-color: var(--surface-muted);
+      overflow: hidden;
+    }
+
+    .preview-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .preview-discount-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .preview-stock-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 700;
+      background-color: rgba(240, 253, 244, 0.94);
+      color: var(--green-800);
+      border: 1px solid var(--green-200);
+    }
+
+    .preview-stock-pill.low {
+      background-color: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .preview-stock-pill.out {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .preview-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .preview-cat-tag {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      background-color: var(--green-50);
+      color: var(--green-800);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .preview-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-900);
+      line-height: 1.3;
+    }
+
+    .preview-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-sale-price {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--green-800);
+    }
+
+    .preview-reg-price {
+      font-size: 13px;
+      color: var(--text-400);
+      text-decoration: line-through;
+      font-weight: 600;
+    }
+
+    .preview-unit-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-600);
+    }
+
+    .preview-delivery-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--green-50);
+      border: 1px solid var(--green-200);
+      font-size: 12px;
+      color: var(--green-900);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       STICKY BOTTOM ACTION BAR (MOBILE & DESKTOP)
+       ========================================================================== */
+    .sticky-save-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 880;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-light);
+      box-shadow: 0 -6px 24px rgba(4, 36, 18, 0.08);
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .sticky-bar-inner {
+      max-width: 1360px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sticky-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    /* ==========================================================================
+       MODALS & TOASTS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(4, 36, 18, 0.56);
+      backdrop-filter: blur(5px);
+      z-index: 1200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px) scale(0.97);
+      transition: transform var(--transition-base);
+    }
+
+    .modal-backdrop.is-open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 78px;
+      right: 16px;
+      left: 16px;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 390px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--green-600);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast.toast-error { border-left-color: var(--danger); }
+    .toast.toast-info { border-left-color: var(--info-text); }
+    .toast-title { font-size: 13px; font-weight: 800; color: var(--text-900); }
+    .toast-msg { font-size: 12px; color: var(--text-600); margin-top: 2px; }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (min-width: 600px) {
+      .container { padding-inline: 24px; }
+      .card { padding: 24px; }
+      .form-grid.two-col { grid-template-columns: 1fr 1fr; }
+      .form-grid.three-col { grid-template-columns: repeat(3, 1fr); }
+      .spec-row { grid-template-columns: 1fr 1fr auto; align-items: center; }
+      .toast-container { left: auto; right: 24px; }
+    }
+
+    @media (min-width: 1024px) {
+      .layout-grid {
+        grid-template-columns: 1.45fr 0.85fr;
+        gap: 26px;
+      }
+
+      .preview-column {
+        position: sticky;
+        top: 92px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Verification Gate -->
+  <div id="authGate" class="auth-gate" role="status" aria-live="polite">
+    <div class="gate-spinner" aria-hidden="true"></div>
+    <h1 style="font-size:20px;font-weight:800;">Verifying Admin Session...</h1>
+    <p id="authGateSub" style="font-size:14px;color:rgba(255,255,255,0.82);max-width:380px;">
+      Checking Firebase Authentication &amp; Admin UID authorization before opening Product Management.
+    </p>
+  </div>
+
+  <!-- Authorized App Shell -->
+  <div id="appShell" class="app-shell">
+    <!-- Sticky Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 10.5L12 3l9 7.5"></path>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path>
+            </svg>
+          </span>
+          <div>
+            <div class="page-heading-top">Add New Product &mdash; RBR POLTI HOUSE</div>
+            <div class="page-sub-top">Barisal, Bangladesh &bull; Currency: BDT (৳)</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a id="backToDashboardLink" href="admin.html" class="btn-outline">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back to Admin Dashboard</span>
+          </a>
+          <a href="manage-products.html" class="btn-outline">Manage Products</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="container">
+        <form id="addProductForm" novalidate>
+          <div class="layout-grid">
+            <!-- LEFT COLUMN: PRODUCT CREATION SECTIONS -->
+            <div class="form-column">
+
+              <!-- SECTION 1: BASIC INFORMATION -->
+              <section class="card" aria-labelledby="secBasicTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secBasicTitle" class="card-title">Basic Product Information</h2>
+                      <p class="card-sub">Core identity, category, description, and initial status</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="productNameInput" class="field-label">Product Name <span class="req">*</span></label>
+                      <input id="productNameInput" class="control" type="text" placeholder="e.g. Sonali Broiler Starter Feed 50 KG" required />
+                      <span id="productNameError" class="field-error"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="productIdInput" class="field-label">Product ID (Auto Generated)</label>
+                      <div class="input-with-btn">
+                        <input id="productIdInput" class="control" type="text" readonly />
+                        <button id="regenIdBtn" class="btn-outline" type="button">Regenerate</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="categorySelect" class="field-label">Product Category <span class="req">*</span></label>
+                      <select id="categorySelect" class="control" required>
+                        <option value="">Select category</option>
+                        <option value="Poultry">Poultry</option>
+                        <option value="Chicken">Chicken</option>
+                        <option value="Duck">Duck</option>
+                        <option value="Chicks">Chicks</option>
+                        <option value="Poultry Feed">Poultry Feed</option>
+                        <option value="Animal Feed">Animal Feed</option>
+                        <option value="Farm Equipment">Farm Equipment</option>
+                        <option value="Poultry Accessories">Poultry Accessories</option>
+                        <option value="Other">Other</option>
+                      </select>
+                      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+                        <span id="categoryError" class="field-error"></span>
+                        <button id="toggleCustomCatBtn" type="button" style="font-size:12px;font-weight:700;color:var(--green-700);">+ Add Custom Category</button>
+                      </div>
+
+                      <div id="customCatBox" class="custom-cat-box">
+                        <label for="customCatInput" class="sr-only">New custom category name</label>
+                        <input id="customCatInput" class="control" type="text" placeholder="Enter new category name" style="flex:1;min-width:150px;" />
+                        <button id="addCustomCatBtn" class="btn-green" type="button">Add</button>
+                      </div>
+                    </div>
+
+                    <div class="field">
+                      <label for="brandInput" class="field-label">Product Brand</label>
+                      <input id="brandInput" class="control" type="text" placeholder="e.g. RBR POLTI HOUSE / Quality Feed" />
+                    </div>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="skuInput" class="field-label">Product SKU (Optional)</label>
+                      <input id="skuInput" class="control" type="text" placeholder="e.g. RBR-FEED-001" />
+                    </div>
+
+                    <div class="field">
+                      <label for="statusSelect" class="field-label">Product Status</label>
+                      <select id="statusSelect" class="control">
+                        <option value="published">Published (Visible on Storefront)</option>
+                        <option value="draft">Draft (Hidden from Customers)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="shortDescInput" class="field-label">Product Short Description</label>
+                    <input id="shortDescInput" class="control" type="text" maxlength="180" placeholder="Brief summary shown on highlights (max 180 chars)" />
+                  </div>
+
+                  <div class="field">
+                    <label for="fullDescInput" class="field-label">Full Product Description <span class="req">*</span></label>
+                    <textarea id="fullDescInput" class="textarea" placeholder="Provide complete details, feeding instructions, weight, or farm benefits..." required></textarea>
+                    <span id="fullDescError" class="field-error"></span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- SECTION 2: PRODUCT IMAGE UPLOAD SYSTEM -->
+              <section class="card" aria-labelledby="secImagesTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secImagesTitle" class="card-title">Product Image Upload System</h2>
+                      <p class="card-sub">Uploads real images to hosting &amp; stores permanent URLs in Firebase Realtime Database</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Image Hosting Provider Selection -->
+                <div class="upload-provider-bar">
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="uploadProviderSelect" class="field-label">Image Hosting Provider</label>
+                      <select id="uploadProviderSelect" class="control">
+                        <option value="firebase">Firebase Storage (Project Bucket)</option>
+                        <option value="imgbb">ImgBB API Hosting (Client Key)</option>
+                        <option value="cloudinary">Cloudinary Unsigned Upload</option>
+                      </select>
+                    </div>
+                    <div id="providerConfigField" class="field" style="display:none;">
+                      <label id="providerConfigLabel" for="providerConfigInput" class="field-label">API Key / Cloud Name</label>
+                      <input id="providerConfigInput" class="control" type="text" placeholder="Enter provider key" />
+                    </div>
+                  </div>
+                  <div id="cloudinaryPresetField" class="field" style="display:none;">
+                    <label for="cloudinaryPresetInput" class="field-label">Cloudinary Unsigned Upload Preset</label>
+                    <input id="cloudinaryPresetInput" class="control" type="text" placeholder="Enter unsigned preset name" />
+                  </div>
+                  <span class="field-hint">
+                    Supported formats: JPG, JPEG, PNG, WEBP (Max 5 MB per image). Only permanent hosted HTTPS URLs are saved to Firebase Realtime Database.
+                  </span>
+                </div>
+
+                <!-- Main Image Upload -->
+                <div class="field" style="margin-bottom:18px;">
+                  <label class="field-label">Main Product Image <span class="req">*</span></label>
+                  <input id="mainImageFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="sr-only" />
+
+                  <div id="mainImageDropzone" class="dropzone">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--green-700);" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <div style="font-size:13px;font-weight:700;color:var(--text-800);">
+                      Drag &amp; drop main image or select file to upload
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                      <button id="chooseMainImageBtn" class="btn-green" type="button">Upload Main Image</button>
+                    </div>
+                    <div id="mainUploadProgressWrap" class="upload-progress-wrap">
+                      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                        <span id="mainUploadStatusText">Uploading...</span>
+                        <span id="mainUploadPctText">0%</span>
+                      </div>
+                      <div class="progress-track"><div id="mainUploadProgressBar" class="progress-fill"></div></div>
+                    </div>
+                  </div>
+
+                  <!-- Optional Direct Hosted URL Input -->
+                  <div class="input-with-btn" style="margin-top:8px;">
+                    <label for="mainImageUrlInput" class="sr-only">Or paste hosted main image HTTPS URL</label>
+                    <input id="mainImageUrlInput" class="control" type="url" placeholder="Or paste hosted image HTTPS URL (https://...)" />
+                    <button id="applyMainUrlBtn" class="btn-outline" type="button">Use URL</button>
+                  </div>
+                  <span id="mainImageError" class="field-error"></span>
+
+                  <div id="mainImagePreviewBox" class="main-image-preview-box" style="margin-top:10px;">
+                    <img id="mainImagePreviewImg" src="" alt="Main product preview" />
+                    <div class="image-overlay-actions">
+                      <button id="replaceMainImageBtn" class="btn-outline" style="flex:1;padding:7px;" type="button">Replace</button>
+                      <button id="removeMainImageBtn" class="btn-danger-outline" style="flex:1;padding:7px;" type="button">Remove</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Additional Gallery Images -->
+                <div class="field">
+                  <label class="field-label">Additional Gallery Images (Multiple Allowed)</label>
+                  <input id="galleryFilesInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple class="sr-only" />
+                  <input id="replaceGalleryFileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="sr-only" />
+
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <button id="addGalleryImagesBtn" class="btn-outline" type="button">+ Upload Gallery Images</button>
+                    <div class="input-with-btn" style="flex:1;min-width:220px;">
+                      <label for="galleryUrlInput" class="sr-only">Add hosted gallery image URL</label>
+                      <input id="galleryUrlInput" class="control" type="url" placeholder="Or paste hosted gallery image HTTPS URL" />
+                      <button id="addGalleryUrlBtn" class="btn-outline" type="button">Add URL</button>
+                    </div>
+                  </div>
+
+                  <div id="galleryUploadProgressWrap" class="upload-progress-wrap" style="margin-top:8px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+                      <span id="galleryUploadStatusText">Uploading gallery image...</span>
+                      <span id="galleryUploadPctText">0%</span>
+                    </div>
+                    <div class="progress-track"><div id="galleryUploadProgressBar" class="progress-fill"></div></div>
+                  </div>
+
+                  <div id="galleryPreviewGrid" class="gallery-grid"></div>
+                </div>
+              </section>
+
+              <!-- SECTION 3: PRODUCT UNIT SYSTEM -->
+              <section class="card" aria-labelledby="secUnitTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secUnitTitle" class="card-title">Product Unit System (KG / Piece / Bag)</h2>
+                      <p class="card-sub">Select selling unit and configure unit-specific order rules</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="unitTypeSelect" class="field-label">Selling Unit <span class="req">*</span></label>
+                      <select id="unitTypeSelect" class="control">
+                        <option value="KG">Kilogram (KG)</option>
+                        <option value="G">Gram (G)</option>
+                        <option value="PCS">Piece (PCS)</option>
+                        <option value="Packet">Packet</option>
+                        <option value="Bag">Bag</option>
+                        <option value="Litre">Litre</option>
+                        <option value="Box">Box</option>
+                        <option value="Set">Set</option>
+                      </select>
+                    </div>
+
+                    <div class="field">
+                      <label id="unitPriceLabel" for="unitPriceInput" class="field-label">Price Per KG (৳)</label>
+                      <input id="unitPriceInput" class="control" type="number" min="0" step="0.01" placeholder="e.g. 65" />
+                      <span class="field-hint">Automatically syncs with Selling Price</span>
+                    </div>
+                  </div>
+
+                  <div class="form-grid three-col">
+                    <div class="field">
+                      <label id="unitStockLabel" for="unitStockInput" class="field-label">Available Stock in KG</label>
+                      <input id="unitStockInput" class="control" type="number" min="0" step="1" placeholder="e.g. 500" />
+                    </div>
+
+                    <div class="field">
+                      <label id="unitMinOrderLabel" for="unitMinOrderInput" class="field-label">Minimum Order Quantity</label>
+                      <input id="unitMinOrderInput" class="control" type="number" min="1" step="1" value="1" />
+                    </div>
+
+                    <div class="field">
+                      <label id="unitMaxOrderLabel" for="unitMaxOrderInput" class="field-label">Maximum Order Quantity</label>
+                      <input id="unitMaxOrderInput" class="control" type="number" min="0" step="1" placeholder="0 = No limit" />
+                    </div>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <div id="unitIncrementField" class="field">
+                      <label for="unitIncrementInput" class="field-label">Quantity Increment</label>
+                      <input id="unitIncrementInput" class="control" type="number" min="1" step="1" value="1" />
+                    </div>
+
+                    <div id="bagWeightField" class="field" style="display:none;">
+                      <label for="bagWeightInput" class="field-label">Bag Weight (Optional)</label>
+                      <input id="bagWeightInput" class="control" type="text" placeholder="e.g. 50 KG" />
+                    </div>
+
+                    <div id="packetSizeField" class="field" style="display:none;">
+                      <label for="packetSizeInput" class="field-label">Packet Size</label>
+                      <input id="packetSizeInput" class="control" type="text" placeholder="e.g. 500g / 1 KG" />
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- SECTION 4: PRICE AND DISCOUNT SYSTEM -->
+              <section class="card" aria-labelledby="secPricingTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secPricingTitle" class="card-title">Product Price &amp; Discount System</h2>
+                      <p class="card-sub">Transparent Bangladeshi Taka (৳) pricing with automatic discount calculation</p>
+                    </div>
+                  </div>
+                  <button id="removeDiscountBtn" class="btn-outline" type="button" style="display:none;">Remove Discount</button>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="field">
+                    <label for="regularPriceInput" class="field-label">Regular Price (৳) <span class="req">*</span></label>
+                    <input id="regularPriceInput" class="control" type="number" min="0.01" step="0.01" placeholder="e.g. 1000" required />
+                    <span id="regularPriceError" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <label for="discountPriceInput" class="field-label">Discount Price (৳) (Optional)</label>
+                    <input id="discountPriceInput" class="control" type="number" min="0" step="0.01" placeholder="e.g. 850" />
+                    <span id="discountPriceError" class="field-error"></span>
+                  </div>
+
+                  <div class="field">
+                    <label for="discountPctDisplay" class="field-label">Discount Percentage (Auto)</label>
+                    <input id="discountPctDisplay" class="control" type="text" value="0%" readonly />
+                  </div>
+
+                  <div class="field">
+                    <label for="finalPriceDisplay" class="field-label">Final Selling Price (৳)</label>
+                    <input id="finalPriceDisplay" class="control" type="text" value="৳0" readonly />
+                  </div>
+
+                  <div class="field">
+                    <label for="purchaseCostInput" class="field-label">Purchase Cost (৳) (Optional, Admin Only)</label>
+                    <input id="purchaseCostInput" class="control" type="number" min="0" step="0.01" placeholder="Internal cost price" />
+                  </div>
+                </div>
+
+                <div class="pricing-highlight-strip">
+                  <div>
+                    <div style="font-size:12px;font-weight:700;color:var(--text-500);">Customer Price Display Preview</div>
+                    <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px;">
+                      <strong id="stripFinalPrice" style="font-size:22px;color:var(--green-800);">৳0</strong>
+                      <span id="stripRegularPrice" style="font-size:14px;color:var(--text-400);text-decoration:line-through;display:none;">৳0</span>
+                    </div>
+                  </div>
+                  <span id="stripDiscountBadge" class="price-pill-badge" style="display:none;">0% OFF</span>
+                </div>
+              </section>
+
+              <!-- SECTION 5: FREE DELIVERY & DELIVERY CHARGES -->
+              <section class="card" aria-labelledby="secDeliveryTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secDeliveryTitle" class="card-title">Delivery Charges &amp; Free Delivery Conditions</h2>
+                      <p class="card-sub">Stored in Firebase so checkout strictly enforces these rules</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid two-col" style="margin-bottom:16px;">
+                  <div class="field">
+                    <label for="stdDeliveryInput" class="field-label">Standard Delivery Charge (৳)</label>
+                    <input id="stdDeliveryInput" class="control" type="number" min="0" step="1" value="60" />
+                  </div>
+                  <div class="field">
+                    <label for="expDeliveryInput" class="field-label">Express Delivery Charge (৳)</label>
+                    <input id="expDeliveryInput" class="control" type="number" min="0" step="1" value="120" />
+                  </div>
+                  <div class="field">
+                    <label for="insideDhakaInput" class="field-label">Inside Dhaka Delivery Charge (৳)</label>
+                    <input id="insideDhakaInput" class="control" type="number" min="0" step="1" value="80" />
+                  </div>
+                  <div class="field">
+                    <label for="outsideDhakaInput" class="field-label">Outside Dhaka Delivery Charge (৳)</label>
+                    <input id="outsideDhakaInput" class="control" type="number" min="0" step="1" value="130" />
+                  </div>
+                </div>
+
+                <div class="toggle-row">
+                  <div>
+                    <div class="toggle-title">Enable Free Delivery</div>
+                    <div class="toggle-desc">Automatically waive delivery charges when selected conditions are met</div>
+                  </div>
+                  <label class="switch">
+                    <input id="freeDeliveryToggle" type="checkbox" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+
+                <div id="freeDeliveryPanel" class="free-delivery-panel">
+                  <div class="field">
+                    <label for="freeDeliveryMatchSelect" class="field-label">Condition Matching Logic</label>
+                    <select id="freeDeliveryMatchSelect" class="control">
+                      <option value="ANY">ANY selected condition matches</option>
+                      <option value="ALL">ALL selected conditions must match</option>
+                    </select>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <!-- Option A -->
+                    <div class="condition-option-card">
+                      <label class="condition-check-label">
+                        <input id="condAmountCheck" type="checkbox" />
+                        <span>Option A: Minimum Purchase Amount (৳)</span>
+                      </label>
+                      <input id="condAmountInput" class="control" type="number" min="1" step="1" placeholder="e.g. 2000" disabled />
+                    </div>
+
+                    <!-- Option B -->
+                    <div class="condition-option-card">
+                      <label class="condition-check-label">
+                        <input id="condKgCheck" type="checkbox" />
+                        <span>Option B: Minimum KG Quantity</span>
+                      </label>
+                      <input id="condKgInput" class="control" type="number" min="1" step="1" placeholder="e.g. 50" disabled />
+                    </div>
+
+                    <!-- Option C -->
+                    <div class="condition-option-card">
+                      <label class="condition-check-label">
+                        <input id="condPieceCheck" type="checkbox" />
+                        <span>Option C: Minimum Piece Quantity</span>
+                      </label>
+                      <input id="condPieceInput" class="control" type="number" min="1" step="1" placeholder="e.g. 100" disabled />
+                    </div>
+
+                    <!-- Option D -->
+                    <div class="condition-option-card">
+                      <label class="condition-check-label">
+                        <input id="condBagCheck" type="checkbox" />
+                        <span>Option D: Minimum Bag / Packet Quantity</span>
+                      </label>
+                      <input id="condBagInput" class="control" type="number" min="1" step="1" placeholder="e.g. 10" disabled />
+                    </div>
+                  </div>
+
+                  <div class="free-delivery-preview-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span id="freeDeliveryRulePreview">Select at least one free delivery condition above.</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- SECTION 6: STOCK MANAGEMENT -->
+              <section class="card" aria-labelledby="secStockTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <line x1="8" y1="6" x2="21" y2="6"></line>
+                        <line x1="8" y1="12" x2="21" y2="12"></line>
+                        <line x1="8" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secStockTitle" class="card-title">Stock Management</h2>
+                      <p class="card-sub">Inventory tracking, alerts, and automatic status calculation</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid" style="gap:14px;">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-title">Enable Stock Tracking</div>
+                      <div class="toggle-desc">Prevent customers from ordering more than available stock</div>
+                    </div>
+                    <label class="switch">
+                      <input id="stockTrackingToggle" type="checkbox" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-grid two-col">
+                    <div class="field">
+                      <label for="availableStockInput" class="field-label">Available Stock <span class="req">*</span></label>
+                      <input id="availableStockInput" class="control" type="number" min="0" step="1" placeholder="e.g. 100" required />
+                      <span id="availableStockError" class="field-error"></span>
+                    </div>
+
+                    <div class="field">
+                      <label for="minStockAlertInput" class="field-label">Minimum Stock Alert Threshold</label>
+                      <input id="minStockAlertInput" class="control" type="number" min="1" step="1" value="5" />
+                    </div>
+
+                    <div class="field">
+                      <label for="maxStockInput" class="field-label">Maximum Stock Capacity (Optional)</label>
+                      <input id="maxStockInput" class="control" type="number" min="0" step="1" placeholder="e.g. 2000" />
+                    </div>
+
+                    <div class="field">
+                      <label for="stockStatusDisplay" class="field-label">Computed Stock Status</label>
+                      <input id="stockStatusDisplay" class="control" type="text" value="Out of Stock" readonly />
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- SECTION 7: PRODUCT SPECIFICATIONS -->
+              <section class="card" aria-labelledby="secSpecsTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <polyline points="9 11 12 14 22 4"></polyline>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secSpecsTitle" class="card-title">Product Details &amp; Specifications</h2>
+                      <p class="card-sub">Dynamic specification pairs (Weight, Feed Type, Age Group, Packaging)</p>
+                    </div>
+                  </div>
+                  <button id="addSpecBtn" class="btn-outline" type="button">+ Add Specification</button>
+                </div>
+
+                <div id="specsList" class="specs-list"></div>
+              </section>
+
+              <!-- SECTION 8: PRODUCT AVAILABILITY & VISIBILITY -->
+              <section class="card" aria-labelledby="secAvailTitle">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <span class="card-icon" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </span>
+                    <div>
+                      <h2 id="secAvailTitle" class="card-title">Product Availability &amp; Badges</h2>
+                      <p class="card-sub">Control storefront visibility and promotional highlights</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-grid two-col">
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-title">Enable Product</div>
+                      <div class="toggle-desc">Master active switch for this product</div>
+                    </div>
+                    <label class="switch">
+                      <input id="productEnabledToggle" type="checkbox" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-title">Featured Product</div>
+                      <div class="toggle-desc">Show in Homepage Featured section</div>
+                    </div>
+                    <label class="switch">
+                      <input id="featuredToggle" type="checkbox" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-title">Best Selling Product</div>
+                      <div class="toggle-desc">Highlight as popular farm choice</div>
+                    </div>
+                    <label class="switch">
+                      <input id="bestSellingToggle" type="checkbox" />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-title">New Arrival</div>
+                      <div class="toggle-desc">Mark as newly stocked arrival</div>
+                    </div>
+                    <label class="switch">
+                      <input id="newArrivalToggle" type="checkbox" checked />
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- RIGHT COLUMN: LIVE PRODUCT PREVIEW -->
+            <aside class="preview-column" aria-label="Live Product Card Preview">
+              <div class="card">
+                <div class="card-header" style="margin-bottom:14px;padding-bottom:12px;">
+                  <div>
+                    <h2 class="card-title">Live Product Preview</h2>
+                    <p class="card-sub">Updates automatically as you enter details</p>
+                  </div>
+                </div>
+
+                <div class="preview-card-shell">
+                  <div class="preview-media">
+                    <img id="previewCardImg" src="" alt="Product card preview" />
+                    <span id="previewDiscountBadge" class="preview-discount-badge" style="display:none;">-0% OFF</span>
+                    <span id="previewStockPill" class="preview-stock-pill out">Out of Stock</span>
+                  </div>
+
+                  <div class="preview-body">
+                    <span id="previewCategoryTag" class="preview-cat-tag">Category</span>
+                    <h3 id="previewProductName" class="preview-name">Product Name Preview</h3>
+
+                    <div class="preview-price-row">
+                      <span id="previewSalePrice" class="preview-sale-price">৳0</span>
+                      <span id="previewRegularPrice" class="preview-reg-price" style="display:none;">৳0</span>
+                      <span id="previewUnitLabel" class="preview-unit-label">/ KG</span>
+                    </div>
+
+                    <div id="previewDeliveryBox" class="preview-delivery-box">
+                      Standard Delivery: ৳60
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- Sticky Bottom Save Bar -->
+    <div class="sticky-save-bar">
+      <div class="sticky-bar-inner">
+        <div style="font-size:12px;color:var(--text-600);font-weight:700;">
+          <span id="unsavedIndicator">Ready to create product</span>
+        </div>
+
+        <div class="sticky-bar-actions">
+          <button id="cancelBtn" class="btn-outline" type="button">Cancel</button>
+          <button id="resetFormBtn" class="btn-danger-outline" type="button">Reset Form</button>
+          <button id="saveDraftBtn" class="btn-outline" type="button">Save as Draft</button>
+          <button id="publishProductBtn" class="btn-green" type="button">Publish Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="resetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h2 id="resetModalTitle" style="font-size:18px;font-weight:800;margin-bottom:8px;">Reset Product Form?</h2>
+      <p style="font-size:14px;color:var(--text-600);">
+        Are you sure you want to clear all entered product fields, images, and specifications?
+      </p>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="btn-outline" type="button">Keep Editing</button>
+        <button id="confirmResetBtn" class="btn-danger-outline" type="button">Yes, Reset Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Success Modal -->
+  <div id="saveSuccessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveSuccessTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h2 id="saveSuccessTitle" style="font-size:19px;font-weight:900;color:var(--green-900);margin-bottom:8px;">Product Saved!</h2>
+      <p id="saveSuccessDesc" style="font-size:14px;color:var(--text-600);margin-bottom:14px;">
+        The product has been saved to Firebase Realtime Database.
+      </p>
+      <div style="padding:10px 12px;border-radius:10px;background:var(--green-50);border:1px solid var(--green-200);font-size:13px;">
+        Product ID: <strong id="savedProductIdText" style="font-family:monospace;">--</strong>
+      </div>
+      <div class="modal-actions">
+        <button id="addAnotherBtn" class="btn-outline" type="button">Add Another Product</button>
+        <a href="manage-products.html" class="btn-green">Manage Products</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getDatabase,
+      ref as dbRef,
+      get,
+      set,
+      push,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytesResumable,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+    /* ========================================================================
+       1. FIREBASE CONFIGURATION & INITIALIZATION
+       ======================================================================== */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCzuEN1_1t7bPIzL81kd_K2WzLlTPFYoiM",
+      authDomain: "seling-bet.firebaseapp.com",
+      databaseURL: "https://seling-bet-default-rtdb.firebaseio.com",
+      projectId: "seling-bet",
+      storageBucket: "seling-bet.firebasestorage.app",
+      messagingSenderId: "827946803825",
+      appId: "1:827946803825:web:384a99adccf01b4f0b31d0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const database = getDatabase(app);
+    const storage = getStorage(app);
+
+    const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+    const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+    const FALLBACK_PREVIEW_SVG =
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+          <rect width="480" height="360" fill="#f0fdf4"/>
+          <g fill="none" stroke="#198754" stroke-width="3.5" opacity="0.5">
+            <rect x="170" y="105" width="140" height="110" rx="14"/>
+            <circle cx="212" cy="144" r="12"/>
+            <path d="M175 198l42-40 28 26 22-18 38 32"/>
+          </g>
+          <text x="240" y="254" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#0f5132">
+            RBR POLTI HOUSE
+          </text>
+          <text x="240" y="276" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#64748b">
+            Upload Main Product Image
+          </text>
+        </svg>`
+      );
+
+    /* ========================================================================
+       2. APPLICATION STATE
+       ======================================================================== */
+    const state = {
+      adminUser: null,
+      productId: "",
+      mainImageUrl: "",
+      galleryUrls: [],
+      replaceGalleryIndex: -1,
+      isUploadingMain: false,
+      isUploadingGallery: false,
+      isSaving: false,
+      hasUnsavedChanges: false
+    };
+
+    /* ========================================================================
+       3. DOM REFERENCES
+       ======================================================================== */
+    const dom = {
+      authGate: document.getElementById("authGate"),
+      authGateSub: document.getElementById("authGateSub"),
+      appShell: document.getElementById("appShell"),
+      backToDashboardLink: document.getElementById("backToDashboardLink"),
+
+      addProductForm: document.getElementById("addProductForm"),
+      productNameInput: document.getElementById("productNameInput"),
+      productNameError: document.getElementById("productNameError"),
+      productIdInput: document.getElementById("productIdInput"),
+      regenIdBtn: document.getElementById("regenIdBtn"),
+
+      categorySelect: document.getElementById("categorySelect"),
+      categoryError: document.getElementById("categoryError"),
+      toggleCustomCatBtn: document.getElementById("toggleCustomCatBtn"),
+      customCatBox: document.getElementById("customCatBox"),
+      customCatInput: document.getElementById("customCatInput"),
+      addCustomCatBtn: document.getElementById("addCustomCatBtn"),
+
+      brandInput: document.getElementById("brandInput"),
+      skuInput: document.getElementById("skuInput"),
+      statusSelect: document.getElementById("statusSelect"),
+      shortDescInput: document.getElementById("shortDescInput"),
+      fullDescInput: document.getElementById("fullDescInput"),
+      fullDescError: document.getElementById("fullDescError"),
+
+      uploadProviderSelect: document.getElementById("uploadProviderSelect"),
+      providerConfigField: document.getElementById("providerConfigField"),
+      providerConfigLabel: document.getElementById("providerConfigLabel"),
+      providerConfigInput: document.getElementById("providerConfigInput"),
+      cloudinaryPresetField: document.getElementById("cloudinaryPresetField"),
+      cloudinaryPresetInput: document.getElementById("cloudinaryPresetInput"),
+
+      mainImageFileInput: document.getElementById("mainImageFileInput"),
+      mainImageDropzone: document.getElementById("mainImageDropzone"),
+      chooseMainImageBtn: document.getElementById("chooseMainImageBtn"),
+      mainUploadProgressWrap: document.getElementById("mainUploadProgressWrap"),
+      mainUploadStatusText: document.getElementById("mainUploadStatusText"),
+      mainUploadPctText: document.getElementById("mainUploadPctText"),
+      mainUploadProgressBar: document.getElementById("mainUploadProgressBar"),
+      mainImageUrlInput: document.getElementById("mainImageUrlInput"),
+      applyMainUrlBtn: document.getElementById("applyMainUrlBtn"),
+      mainImageError: document.getElementById("mainImageError"),
+      mainImagePreviewBox: document.getElementById("mainImagePreviewBox"),
+      mainImagePreviewImg: document.getElementById("mainImagePreviewImg"),
+      replaceMainImageBtn: document.getElementById("replaceMainImageBtn"),
+      removeMainImageBtn: document.getElementById("removeMainImageBtn"),
+
+      galleryFilesInput: document.getElementById("galleryFilesInput"),
+      replaceGalleryFileInput: document.getElementById("replaceGalleryFileInput"),
+      addGalleryImagesBtn: document.getElementById("addGalleryImagesBtn"),
+      galleryUrlInput: document.getElementById("galleryUrlInput"),
+      addGalleryUrlBtn: document.getElementById("addGalleryUrlBtn"),
+      galleryUploadProgressWrap: document.getElementById("galleryUploadProgressWrap"),
+      galleryUploadStatusText: document.getElementById("galleryUploadStatusText"),
+      galleryUploadPctText: document.getElementById("galleryUploadPctText"),
+      galleryUploadProgressBar: document.getElementById("galleryUploadProgressBar"),
+      galleryPreviewGrid: document.getElementById("galleryPreviewGrid"),
+
+      unitTypeSelect: document.getElementById("unitTypeSelect"),
+      unitPriceLabel: document.getElementById("unitPriceLabel"),
+      unitPriceInput: document.getElementById("unitPriceInput"),
+      unitStockLabel: document.getElementById("unitStockLabel"),
+      unitStockInput: document.getElementById("unitStockInput"),
+      unitMinOrderLabel: document.getElementById("unitMinOrderLabel"),
+      unitMinOrderInput: document.getElementById("unitMinOrderInput"),
+      unitMaxOrderLabel: document.getElementById("unitMaxOrderLabel"),
+      unitMaxOrderInput: document.getElementById("unitMaxOrderInput"),
+      unitIncrementField: document.getElementById("unitIncrementField"),
+      unitIncrementInput: document.getElementById("unitIncrementInput"),
+      bagWeightField: document.getElementById("bagWeightField"),
+      bagWeightInput: document.getElementById("bagWeightInput"),
+      packetSizeField: document.getElementById("packetSizeField"),
+      packetSizeInput: document.getElementById("packetSizeInput"),
+
+      regularPriceInput: document.getElementById("regularPriceInput"),
+      regularPriceError: document.getElementById("regularPriceError"),
+      discountPriceInput: document.getElementById("discountPriceInput"),
+      discountPriceError: document.getElementById("discountPriceError"),
+      discountPctDisplay: document.getElementById("discountPctDisplay"),
+      finalPriceDisplay: document.getElementById("finalPriceDisplay"),
+      purchaseCostInput: document.getElementById("purchaseCostInput"),
+      removeDiscountBtn: document.getElementById("removeDiscountBtn"),
+      stripFinalPrice: document.getElementById("stripFinalPrice"),
+      stripRegularPrice: document.getElementById("stripRegularPrice"),
+      stripDiscountBadge: document.getElementById("stripDiscountBadge"),
+
+      stdDeliveryInput: document.getElementById("stdDeliveryInput"),
+      expDeliveryInput: document.getElementById("expDeliveryInput"),
+      insideDhakaInput: document.getElementById("insideDhakaInput"),
+      outsideDhakaInput: document.getElementById("outsideDhakaInput"),
+      freeDeliveryToggle: document.getElementById("freeDeliveryToggle"),
+      freeDeliveryPanel: document.getElementById("freeDeliveryPanel"),
+      freeDeliveryMatchSelect: document.getElementById("freeDeliveryMatchSelect"),
+      condAmountCheck: document.getElementById("condAmountCheck"),
+      condAmountInput: document.getElementById("condAmountInput"),
+      condKgCheck: document.getElementById("condKgCheck"),
+      condKgInput: document.getElementById("condKgInput"),
+      condPieceCheck: document.getElementById("condPieceCheck"),
+      condPieceInput: document.getElementById("condPieceInput"),
+      condBagCheck: document.getElementById("condBagCheck"),
+      condBagInput: document.getElementById("condBagInput"),
+      freeDeliveryRulePreview: document.getElementById("freeDeliveryRulePreview"),
+
+      stockTrackingToggle: document.getElementById("stockTrackingToggle"),
+      availableStockInput: document.getElementById("availableStockInput"),
+      availableStockError: document.getElementById("availableStockError"),
+      minStockAlertInput: document.getElementById("minStockAlertInput"),
+      maxStockInput: document.getElementById("maxStockInput"),
+      stockStatusDisplay: document.getElementById("stockStatusDisplay"),
+
+      specsList: document.getElementById("specsList"),
+      addSpecBtn: document.getElementById("addSpecBtn"),
+
+      productEnabledToggle: document.getElementById("productEnabledToggle"),
+      featuredToggle: document.getElementById("featuredToggle"),
+      bestSellingToggle: document.getElementById("bestSellingToggle"),
+      newArrivalToggle: document.getElementById("newArrivalToggle"),
+
+      previewCardImg: document.getElementById("previewCardImg"),
+      previewDiscountBadge: document.getElementById("previewDiscountBadge"),
+      previewStockPill: document.getElementById("previewStockPill"),
+      previewCategoryTag: document.getElementById("previewCategoryTag"),
+      previewProductName: document.getElementById("previewProductName"),
+      previewSalePrice: document.getElementById("previewSalePrice"),
+      previewRegularPrice: document.getElementById("previewRegularPrice"),
+      previewUnitLabel: document.getElementById("previewUnitLabel"),
+      previewDeliveryBox: document.getElementById("previewDeliveryBox"),
+
+      unsavedIndicator: document.getElementById("unsavedIndicator"),
+      cancelBtn: document.getElementById("cancelBtn"),
+      resetFormBtn: document.getElementById("resetFormBtn"),
+      saveDraftBtn: document.getElementById("saveDraftBtn"),
+      publishProductBtn: document.getElementById("publishProductBtn"),
+
+      resetModal: document.getElementById("resetModal"),
+      cancelResetBtn: document.getElementById("cancelResetBtn"),
+      confirmResetBtn: document.getElementById("confirmResetBtn"),
+
+      saveSuccessModal: document.getElementById("saveSuccessModal"),
+      saveSuccessDesc: document.getElementById("saveSuccessDesc"),
+      savedProductIdText: document.getElementById("savedProductIdText"),
+      addAnotherBtn: document.getElementById("addAnotherBtn"),
+
+      toastContainer: document.getElementById("toastContainer")
+    };
+
+    /* ========================================================================
+       4. SECURITY GUARD (FIREBASE AUTH + admins/{uid} CHECK)
+       ======================================================================== */
+    function initSecurityGuard() {
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) {
+          dom.authGateSub.textContent = "Not authenticated. Redirecting to Admin Login...";
+          window.location.replace("admin-login.html");
+          return;
+        }
+
+        try {
+          const snap = await get(dbRef(database, `admins/${user.uid}`));
+          const val = snap.exists() ? snap.val() : null;
+          const authorized =
+            val === true ||
+            (val && typeof val === "object" && val.active !== false && (!val.role || String(val.role).toLowerCase() === "admin"));
+
+          if (!authorized) {
+            await signOut(auth);
+            window.location.replace("admin-login.html");
+            return;
+          }
+
+          state.adminUser = user;
+          dom.appShell.classList.add("is-authorized");
+          dom.authGate.classList.add("is-hidden");
+        } catch (_err) {
+          await signOut(auth);
+          window.location.replace("admin-login.html");
+        }
+      });
+    }
+
+    /* ========================================================================
+       5. HELPERS, TOASTS & PRODUCT ID GENERATION
+       ======================================================================== */
+    function showToast(title, message, type = "success", duration = 3800) {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type === "error" ? "toast-error" : type === "info" ? "toast-info" : ""}`;
+      const t = document.createElement("div");
+      t.className = "toast-title";
+      t.textContent = title;
+      const m = document.createElement("div");
+      m.className = "toast-msg";
+      m.textContent = message;
+      toast.appendChild(t);
+      toast.appendChild(m);
+      dom.toastContainer.appendChild(toast);
+
+      while (dom.toastContainer.children.length > 4) {
+        dom.toastContainer.removeChild(dom.toastContainer.firstChild);
+      }
+
+      window.setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, duration);
+    }
+
+    function generateNewProductId() {
+      const newKey = push(dbRef(database, "products")).key;
+      state.productId = newKey || `prod_${Date.now()}`;
+      dom.productIdInput.value = state.productId;
+    }
+
+    function markDirty() {
+      state.hasUnsavedChanges = true;
+      dom.unsavedIndicator.textContent = "Unsaved changes";
+      dom.unsavedIndicator.style.color = "var(--amber-text)";
+    }
+
+    function clearDirty() {
+      state.hasUnsavedChanges = false;
+      dom.unsavedIndicator.textContent = "All changes saved / ready";
+      dom.unsavedIndicator.style.color = "var(--green-700)";
+    }
+
+    function isValidHttpUrl(raw) {
+      if (typeof raw !== "string") return false;
+      const trimmed = raw.trim();
+      if (!trimmed || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) return false;
+      try {
+        const u = new URL(trimmed);
+        return u.protocol === "https:" || u.protocol === "http:";
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function toNonNegNum(val, fallback = 0) {
+      const n = Number(val);
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function toNonNegInt(val, fallback = 0) {
+      const n = Math.floor(Number(val));
+      return Number.isFinite(n) && n >= 0 ? n : fallback;
+    }
+
+    function formatBDT(amount) {
+      const safe = Math.round(toNonNegNum(amount, 0) * 100) / 100;
+      const formatted = Number.isInteger(safe)
+        ? safe.toLocaleString("en-US")
+        : safe.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `৳${formatted}`;
+    }
+
+    function setFieldError(inputEl, errEl, msg) {
+      if (msg) {
+        if (inputEl) inputEl.classList.add("is-invalid");
+        errEl.textContent = msg;
+        errEl.classList.add("is-visible");
+      } else {
+        if (inputEl) inputEl.classList.remove("is-invalid");
+        errEl.textContent = "";
+        errEl.classList.remove("is-visible");
+      }
+    }
+
+    /* ========================================================================
+       6. IMAGE HOSTING & VALIDATION SYSTEM
+       ======================================================================== */
+    function validateImageFile(file) {
+      if (!file) return "No file selected.";
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        return "Unsupported file format. Please upload JPG, JPEG, PNG, or WEBP.";
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        return "Image exceeds 5 MB maximum size limit.";
+      }
+      return null;
+    }
+
+    function uploadToFirebaseStorage(file, folder, onProgress) {
+      return new Promise((resolve, reject) => {
+        const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `products/${state.productId}/${folder}/${Date.now()}_${cleanName}`;
+        const fileRef = storageRef(storage, path);
+        const task = uploadBytesResumable(fileRef, file, { contentType: file.type });
+
+        task.on(
+          "state_changed",
+          (snapshot) => {
+            if (snapshot.totalBytes > 0) {
+              const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+              onProgress(pct);
+            }
+          },
+          (error) => reject(error),
+          async () => {
+            try {
+              const downloadUrl = await getDownloadURL(task.snapshot.ref);
+              resolve(downloadUrl);
+            } catch (err) {
+              reject(err);
+            }
+          }
+        );
+      });
+    }
+
+    async function uploadToImgBB(file, apiKey, onProgress) {
+      onProgress(20);
+      const formData = new FormData();
+      formData.append("image", file);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        body: formData
+      });
+      onProgress(85);
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data?.url) {
+        throw new Error(json.error?.message || "ImgBB upload failed.");
+      }
+      onProgress(100);
+      return json.data.url;
+    }
+
+    async function uploadToCloudinary(file, cloudName, uploadPreset, onProgress) {
+      onProgress(20);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", uploadPreset);
+      const res = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+        { method: "POST", body: formData }
+      );
+      onProgress(85);
+      const json = await res.json();
+      if (!res.ok || !json.secure_url) {
+        throw new Error(json.error?.message || "Cloudinary upload failed.");
+      }
+      onProgress(100);
+      return json.secure_url;
+    }
+
+    async function uploadImageFile(file, folder, onProgress) {
+      const provider = dom.uploadProviderSelect.value;
+      if (provider === "imgbb") {
+        const apiKey = dom.providerConfigInput.value.trim();
+        if (!apiKey) throw new Error("Please enter your ImgBB API key.");
+        return uploadToImgBB(file, apiKey, onProgress);
+      }
+      if (provider === "cloudinary") {
+        const cloudName = dom.providerConfigInput.value.trim();
+        const preset = dom.cloudinaryPresetInput.value.trim();
+        if (!cloudName || !preset) {
+          throw new Error("Please enter both Cloudinary Cloud Name and Unsigned Upload Preset.");
+        }
+        return uploadToCloudinary(file, cloudName, preset, onProgress);
+      }
+      return uploadToFirebaseStorage(file, folder, onProgress);
+    }
+
+    function setMainImageUrl(url) {
+      state.mainImageUrl = url;
+      if (url) {
+        dom.mainImageUrlInput.value = url;
+        dom.mainImagePreviewImg.src = url;
+        dom.mainImagePreviewBox.classList.add("is-visible");
+        setFieldError(dom.mainImageUrlInput, dom.mainImageError, "");
+      } else {
+        dom.mainImageUrlInput.value = "";
+        dom.mainImagePreviewImg.src = "";
+        dom.mainImagePreviewBox.classList.remove("is-visible");
+      }
+      markDirty();
+      updateLivePreview();
+    }
+
+    async function handleMainFileSelected(file) {
+      const errMsg = validateImageFile(file);
+      if (errMsg) {
+        setFieldError(null, dom.mainImageError, errMsg);
+        showToast("Invalid Image", errMsg, "error");
+        return;
+      }
+
+      state.isUploadingMain = true;
+      dom.chooseMainImageBtn.disabled = true;
+      dom.mainUploadProgressWrap.classList.add("is-visible");
+      dom.mainUploadStatusText.textContent = `Uploading ${file.name}...`;
+      dom.mainUploadPctText.textContent = "0%";
+      dom.mainUploadProgressBar.style.width = "0%";
+
+      try {
+        const hostedUrl = await uploadImageFile(file, "main", (pct) => {
+          dom.mainUploadPctText.textContent = `${pct}%`;
+          dom.mainUploadProgressBar.style.width = `${pct}%`;
+        });
+
+        setMainImageUrl(hostedUrl);
+        showToast("Main Image Uploaded", "Image uploaded and permanent URL attached.", "success");
+      } catch (err) {
+        const msg =
+          err && err.message
+            ? `Upload failed (${err.message}). Configure hosting provider or paste a hosted HTTPS image URL.`
+            : "Image upload failed.";
+        setFieldError(null, dom.mainImageError, msg);
+        showToast("Upload Error", msg, "error", 5000);
+      } finally {
+        state.isUploadingMain = false;
+        dom.chooseMainImageBtn.disabled = false;
+        dom.mainUploadProgressWrap.classList.remove("is-visible");
+        dom.mainImageFileInput.value = "";
+      }
+    }
+
+    function renderGalleryGrid() {
+      dom.galleryPreviewGrid.textContent = "";
+      state.galleryUrls.forEach((url, index) => {
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = `Gallery image ${index + 1}`;
+        img.addEventListener("error", () => {
+          img.src = FALLBACK_PREVIEW_SVG;
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "gallery-item-actions";
+
+        const replaceBtn = document.createElement("button");
+        replaceBtn.type = "button";
+        replaceBtn.textContent = "Replace";
+        replaceBtn.addEventListener("click", () => {
+          state.replaceGalleryIndex = index;
+          dom.replaceGalleryFileInput.click();
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", () => {
+          state.galleryUrls.splice(index, 1);
+          renderGalleryGrid();
+          markDirty();
+        });
+
+        actions.appendChild(replaceBtn);
+        actions.appendChild(removeBtn);
+        item.appendChild(img);
+        item.appendChild(actions);
+        dom.galleryPreviewGrid.appendChild(item);
+      });
+    }
+
+    async function handleGalleryFilesSelected(fileList, replaceIndex = -1) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        const errMsg = validateImageFile(file);
+        if (errMsg) {
+          showToast("Skipped Invalid Image", `${file.name}: ${errMsg}`, "error");
+          continue;
+        }
+
+        state.isUploadingGallery = true;
+        dom.addGalleryImagesBtn.disabled = true;
+        dom.galleryUploadProgressWrap.classList.add("is-visible");
+        dom.galleryUploadStatusText.textContent = `Uploading ${file.name}...`;
+        dom.galleryUploadPctText.textContent = "0%";
+        dom.galleryUploadProgressBar.style.width = "0%";
+
+        try {
+          const url = await uploadImageFile(file, "gallery", (pct) => {
+            dom.galleryUploadPctText.textContent = `${pct}%`;
+            dom.galleryUploadProgressBar.style.width = `${pct}%`;
+          });
+
+          if (replaceIndex >= 0 && replaceIndex < state.galleryUrls.length) {
+            state.galleryUrls[replaceIndex] = url;
+            replaceIndex = -1;
+          } else {
+            state.galleryUrls.push(url);
+          }
+          renderGalleryGrid();
+          markDirty();
+        } catch (err) {
+          showToast(
+            "Gallery Upload Error",
+            err?.message || `Failed to upload ${file.name}.`,
+            "error"
+          );
+        } finally {
+          state.isUploadingGallery = false;
+          dom.addGalleryImagesBtn.disabled = false;
+          dom.galleryUploadProgressWrap.classList.remove("is-visible");
+        }
+      }
+
+      dom.galleryFilesInput.value = "";
+      dom.replaceGalleryFileInput.value = "";
+    }
+
+    /* ========================================================================
+       7. UNIT SYSTEM, PRICING, STOCK & FREE DELIVERY CALCULATIONS
+       ======================================================================== */
+    function updateUnitLabelsAndFields() {
+      const unit = dom.unitTypeSelect.value;
+      const unitNames = {
+        KG: "KG",
+        G: "Gram",
+        PCS: "Piece",
+        Packet: "Packet",
+        Bag: "Bag",
+        Litre: "Litre",
+        Box: "Box",
+        Set: "Set"
+      };
+      const label = unitNames[unit] || unit;
+
+      dom.unitPriceLabel.textContent = `Price Per ${label} (৳)`;
+      dom.unitStockLabel.textContent = `Available Stock in ${label === "Piece" ? "Pieces" : label === "Bag" ? "Bags" : label === "Packet" ? "Packets" : label}`;
+      dom.unitMinOrderLabel.textContent = unit === "PCS" ? "Minimum Pieces Per Order" : "Minimum Order Quantity";
+      dom.unitMaxOrderLabel.textContent = unit === "PCS" ? "Maximum Pieces Per Order" : "Maximum Order Quantity";
+
+      dom.bagWeightField.style.display = unit === "Bag" ? "flex" : "none";
+      dom.packetSizeField.style.display = unit === "Packet" ? "flex" : "none";
+      dom.unitIncrementField.style.display = unit === "Bag" || unit === "Packet" ? "none" : "flex";
+
+      updateLivePreview();
+    }
+
+    function computePricingMetrics() {
+      const regularPrice = toNonNegNum(dom.regularPriceInput.value, 0);
+      const rawDiscount = dom.discountPriceInput.value.trim();
+      let discountPrice = rawDiscount === "" ? 0 : toNonNegNum(rawDiscount, 0);
+      let errorMsg = "";
+
+      if (rawDiscount !== "" && Number(rawDiscount) < 0) {
+        errorMsg = "Discount price cannot be negative.";
+      } else if (regularPrice > 0 && discountPrice > regularPrice) {
+        errorMsg = "Discount price must not exceed regular price.";
+      }
+
+      setFieldError(dom.discountPriceInput, dom.discountPriceError, errorMsg);
+
+      const hasValidDiscount =
+        !errorMsg && regularPrice > 0 && rawDiscount !== "" && discountPrice > 0 && discountPrice < regularPrice;
+
+      const discountPercentage = hasValidDiscount
+        ? Math.round(((regularPrice - discountPrice) / regularPrice) * 100)
+        : 0;
+      const finalPrice = hasValidDiscount ? discountPrice : regularPrice;
+
+      dom.discountPctDisplay.value = `${discountPercentage}%`;
+      dom.finalPriceDisplay.value = formatBDT(finalPrice);
+      dom.removeDiscountBtn.style.display = rawDiscount !== "" ? "inline-flex" : "none";
+
+      dom.stripFinalPrice.textContent = formatBDT(finalPrice);
+      if (hasValidDiscount) {
+        dom.stripRegularPrice.style.display = "inline";
+        dom.stripRegularPrice.textContent = formatBDT(regularPrice);
+        dom.stripDiscountBadge.style.display = "inline-block";
+        dom.stripDiscountBadge.textContent = `-${discountPercentage}% OFF`;
+      } else {
+        dom.stripRegularPrice.style.display = "none";
+        dom.stripDiscountBadge.style.display = "none";
+      }
+
+      return {
+        regularPrice,
+        discountPrice: hasValidDiscount ? discountPrice : 0,
+        discountPercentage,
+        finalPrice,
+        hasValidDiscount
+      };
+    }
+
+    function computeStockMetrics() {
+      const tracking = dom.stockTrackingToggle.checked;
+      const available = toNonNegInt(dom.availableStockInput.value, 0);
+      const minAlert = Math.max(1, toNonNegInt(dom.minStockAlertInput.value, 5));
+      const maxStock = toNonNegInt(dom.maxStockInput.value, 0);
+
+      let status = "In Stock";
+      let statusClass = "";
+      if (tracking) {
+        if (available <= 0) {
+          status = "Out of Stock";
+          statusClass = "out";
+        } else if (available <= minAlert) {
+          status = "Low Stock";
+          statusClass = "low";
+        }
+      } else {
+        status = available > 0 ? "In Stock (Untracked)" : "Available (Untracked)";
+      }
+
+      dom.stockStatusDisplay.value = status;
+      return { tracking, available, minAlert, maxStock, status, statusClass };
+    }
+
+    function buildFreeDeliveryRules() {
+      const enabled = dom.freeDeliveryToggle.checked;
+      const matchType = dom.freeDeliveryMatchSelect.value === "ALL" ? "ALL" : "ANY";
+      const conditions = [];
+
+      if (enabled) {
+        if (dom.condAmountCheck.checked) {
+          const val = toNonNegNum(dom.condAmountInput.value, 0);
+          if (val > 0) {
+            conditions.push({
+              type: "minPurchaseAmount",
+              value: val,
+              text: `spend ${formatBDT(val)} or more`
+            });
+          }
+        }
+        if (dom.condKgCheck.checked) {
+          const val = toNonNegNum(dom.condKgInput.value, 0);
+          if (val > 0) {
+            conditions.push({
+              type: "minKgQuantity",
+              value: val,
+              text: `order ${val} KG or more`
+            });
+          }
+        }
+        if (dom.condPieceCheck.checked) {
+          const val = toNonNegInt(dom.condPieceInput.value, 0);
+          if (val > 0) {
+            conditions.push({
+              type: "minPieceQuantity",
+              value: val,
+              text: `order ${val} pieces or more`
+            });
+          }
+        }
+        if (dom.condBagCheck.checked) {
+          const val = toNonNegInt(dom.condBagInput.value, 0);
+          if (val > 0) {
+            conditions.push({
+              type: "minBagOrPacketQuantity",
+              value: val,
+              text: `order ${val} bags/packets or more`
+            });
+          }
+        }
+      }
+
+      let previewText = "Standard delivery charges apply.";
+      if (enabled) {
+        if (conditions.length === 0) {
+          previewText = "Select and enter at least one free delivery condition above.";
+        } else {
+          const joiner = matchType === "ALL" ? " AND " : " or ";
+          const combined = conditions.map((c) => c.text).join(joiner);
+          previewText = `${combined.charAt(0).toUpperCase() + combined.slice(1)} and enjoy FREE DELIVERY!`;
+        }
+      }
+
+      dom.freeDeliveryRulePreview.textContent = previewText;
+      return { enabled, matchType, conditions, previewText };
+    }
+
+    /* ========================================================================
+       8. DYNAMIC SPECIFICATIONS
+       ======================================================================== */
+    function addSpecRow(name = "", value = "") {
+      const row = document.createElement("div");
+      row.className = "spec-row";
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "control spec-name-input";
+      nameInput.placeholder = "Specification Name (e.g. Feed Type)";
+      nameInput.value = name;
+      nameInput.addEventListener("input", markDirty);
+
+      const valInput = document.createElement("input");
+      valInput.type = "text";
+      valInput.className = "control spec-val-input";
+      valInput.placeholder = "Specification Value (e.g. Starter Feed)";
+      valInput.value = value;
+      valInput.addEventListener("input", markDirty);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "btn-danger-outline";
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", () => {
+        row.remove();
+        markDirty();
+      });
+
+      row.appendChild(nameInput);
+      row.appendChild(valInput);
+      row.appendChild(removeBtn);
+      dom.specsList.appendChild(row);
+    }
+
+    function collectSpecifications() {
+      const specs = [];
+      dom.specsList.querySelectorAll(".spec-row").forEach((row) => {
+        const k = row.querySelector(".spec-name-input")?.value.trim() || "";
+        const v = row.querySelector(".spec-val-input")?.value.trim() || "";
+        if (k && v) {
+          specs.push({ name: k, value: v });
+        }
+      });
+      return specs;
+    }
+
+    /* ========================================================================
+       9. LIVE PRODUCT CARD PREVIEW
+       ======================================================================== */
+    function updateLivePreview() {
+      const name = dom.productNameInput.value.trim() || "Product Name Preview";
+      const category = dom.categorySelect.value || "Category";
+      const unit = dom.unitTypeSelect.value || "KG";
+      const pricing = computePricingMetrics();
+      const stock = computeStockMetrics();
+      const freeDelivery = buildFreeDeliveryRules();
+      const stdCharge = toNonNegNum(dom.stdDeliveryInput.value, 0);
+
+      dom.previewCardImg.src = state.mainImageUrl || FALLBACK_PREVIEW_SVG;
+      dom.previewProductName.textContent = name;
+      dom.previewCategoryTag.textContent = category;
+      dom.previewUnitLabel.textContent = `/ ${unit}`;
+
+      dom.previewSalePrice.textContent = formatBDT(pricing.finalPrice);
+      if (pricing.hasValidDiscount) {
+        dom.previewRegularPrice.style.display = "inline";
+        dom.previewRegularPrice.textContent = formatBDT(pricing.regularPrice);
+        dom.previewDiscountBadge.style.display = "inline-block";
+        dom.previewDiscountBadge.textContent = `-${pricing.discountPercentage}% OFF`;
+      } else {
+        dom.previewRegularPrice.style.display = "none";
+        dom.previewDiscountBadge.style.display = "none";
+      }
+
+      dom.previewStockPill.textContent =
+        stock.available > 0 ? `${stock.status} (${stock.available} ${unit})` : stock.status;
+      dom.previewStockPill.className = `preview-stock-pill ${stock.statusClass}`;
+
+      if (freeDelivery.enabled && freeDelivery.conditions.length > 0) {
+        dom.previewDeliveryBox.textContent = freeDelivery.previewText;
+      } else {
+        dom.previewDeliveryBox.textContent = `Standard Delivery: ${formatBDT(stdCharge)}`;
+      }
+    }
+
+    /* ========================================================================
+       10. VALIDATE & SAVE PRODUCT TO FIREBASE REALTIME DATABASE
+       ======================================================================== */
+    function validateProductForm(targetStatus) {
+      let valid = true;
+      let firstInvalid = null;
+
+      // 1. Product Name
+      const name = dom.productNameInput.value.trim();
+      if (name.length < 2) {
+        setFieldError(dom.productNameInput, dom.productNameError, "Product name is required.");
+        valid = false;
+        firstInvalid = firstInvalid || dom.productNameInput;
+      } else {
+        setFieldError(dom.productNameInput, dom.productNameError, "");
+      }
+
+      // 2. Category
+      const category = dom.categorySelect.value.trim();
+      if (!category) {
+        setFieldError(dom.categorySelect, dom.categoryError, "Please select a product category.");
+        valid = false;
+        firstInvalid = firstInvalid || dom.categorySelect;
+      } else {
+        setFieldError(dom.categorySelect, dom.categoryError, "");
+      }
+
+      // 3. Full Description (strictly required for publishing)
+      const fullDesc = dom.fullDescInput.value.trim();
+      if (targetStatus === "published" && fullDesc.length < 5) {
+        setFieldError(dom.fullDescInput, dom.fullDescError, "Please enter a full product description.");
+        valid = false;
+        firstInvalid = firstInvalid || dom.fullDescInput;
+      } else {
+        setFieldError(dom.fullDescInput, dom.fullDescError, "");
+      }
+
+      // 4. Hosted Main Image URL (must not be empty or local blob/data URL)
+      if (!isValidHttpUrl(state.mainImageUrl)) {
+        setFieldError(
+          dom.mainImageUrlInput,
+          dom.mainImageError,
+          "Please upload a main product image or provide a valid hosted HTTPS image URL."
+        );
+        valid = false;
+        firstInvalid = firstInvalid || dom.mainImageUrlInput;
+      } else {
+        setFieldError(dom.mainImageUrlInput, dom.mainImageError, "");
+      }
+
+      // 5. Regular & Discount Pricing
+      const pricing = computePricingMetrics();
+      if (pricing.regularPrice <= 0) {
+        setFieldError(dom.regularPriceInput, dom.regularPriceError, "Regular price must be greater than ৳0.");
+        valid = false;
+        firstInvalid = firstInvalid || dom.regularPriceInput;
+      } else {
+        setFieldError(dom.regularPriceInput, dom.regularPriceError, "");
+      }
+
+      if (dom.discountPriceError.classList.contains("is-visible")) {
+        valid = false;
+        firstInvalid = firstInvalid || dom.discountPriceInput;
+      }
+
+      // 6. Available Stock
+      if (dom.availableStockInput.value.trim() === "" || Number(dom.availableStockInput.value) < 0) {
+        setFieldError(dom.availableStockInput, dom.availableStockError, "Please enter a valid stock quantity (0 or more).");
+        valid = false;
+        firstInvalid = firstInvalid || dom.availableStockInput;
+      } else {
+        setFieldError(dom.availableStockInput, dom.availableStockError, "");
+      }
+
+      if (!valid && firstInvalid) {
+        firstInvalid.focus();
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      return valid;
+    }
+
+    async function saveProductToFirebase(statusMode) {
+      if (state.isSaving) return;
+
+      if (state.isUploadingMain || state.isUploadingGallery) {
+        showToast("Upload In Progress", "Please wait until all image uploads finish.", "info");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        showToast("Offline", "Internet connection required to save product.", "error");
+        return;
+      }
+
+      if (!validateProductForm(statusMode)) {
+        showToast("Validation Error", "Please fix the highlighted fields before saving.", "error");
+        return;
+      }
+
+      state.isSaving = true;
+      dom.publishProductBtn.disabled = true;
+      dom.saveDraftBtn.disabled = true;
+      const activeBtn = statusMode === "published" ? dom.publishProductBtn : dom.saveDraftBtn;
+      const originalText = activeBtn.textContent;
+      activeBtn.textContent = "Saving...";
+
+      try {
+        const pricing = computePricingMetrics();
+        const stockMetrics = computeStockMetrics();
+        const freeDelivery = buildFreeDeliveryRules();
+        const unitType = dom.unitTypeSelect.value;
+        const enabled = dom.productEnabledToggle.checked;
+        const isPublished = statusMode === "published" && enabled;
+
+        // Clean conditions object for Firebase storage
+        const freeDeliveryConditionsObj = {};
+        freeDelivery.conditions.forEach((c) => {
+          freeDeliveryConditionsObj[c.type] = c.value;
+        });
+
+        const productId = state.productId || push(dbRef(database, "products")).key;
+
+        const productPayload = {
+          // Compatibility top-level fields used by index.html, product.html & admin.html
+          productId,
+          name: dom.productNameInput.value.trim(),
+          category: dom.categorySelect.value.trim(),
+          brand: dom.brandInput.value.trim(),
+          shortDescription: dom.shortDescInput.value.trim(),
+          description: dom.fullDescInput.value.trim(),
+          sku: dom.skuInput.value.trim(),
+          image: state.mainImageUrl,
+          regularPrice: pricing.regularPrice,
+          salePrice: pricing.finalPrice,
+          stock: stockMetrics.available,
+          published: isPublished,
+
+          // Structured nested data per schema
+          images: {
+            main: state.mainImageUrl,
+            gallery: [...state.galleryUrls]
+          },
+          pricing: {
+            regularPrice: pricing.regularPrice,
+            discountPrice: pricing.discountPrice,
+            discountPercentage: pricing.discountPercentage,
+            finalPrice: pricing.finalPrice,
+            purchaseCost: toNonNegNum(dom.purchaseCostInput.value, 0),
+            currency: "BDT"
+          },
+          unit: {
+            type: unitType,
+            label: unitType,
+            pricePerUnit: toNonNegNum(dom.unitPriceInput.value, pricing.finalPrice),
+            stockQuantity: stockMetrics.available,
+            minimumOrder: Math.max(1, toNonNegInt(dom.unitMinOrderInput.value, 1)),
+            maximumOrder: toNonNegInt(dom.unitMaxOrderInput.value, 0),
+            quantityIncrement: Math.max(1, toNonNegInt(dom.unitIncrementInput.value, 1)),
+            bagWeight: unitType === "Bag" ? dom.bagWeightInput.value.trim() : "",
+            packetSize: unitType === "Packet" ? dom.packetSizeInput.value.trim() : ""
+          },
+          delivery: {
+            standardCharge: toNonNegNum(dom.stdDeliveryInput.value, 0),
+            expressCharge: toNonNegNum(dom.expDeliveryInput.value, 0),
+            insideDhakaCharge: toNonNegNum(dom.insideDhakaInput.value, 0),
+            outsideDhakaCharge: toNonNegNum(dom.outsideDhakaInput.value, 0),
+            freeDelivery: {
+              enabled: freeDelivery.enabled,
+              conditions: freeDeliveryConditionsObj,
+              matchType: freeDelivery.matchType,
+              rulePreview: freeDelivery.previewText
+            }
+          },
+          specifications: collectSpecifications(),
+          stockMeta: {
+            trackingEnabled: stockMetrics.tracking,
+            available: stockMetrics.available,
+            minimumAlert: stockMetrics.minAlert,
+            maximumStock: stockMetrics.maxStock,
+            status: stockMetrics.status
+          },
+
+          status: statusMode,
+          enabled,
+          featured: dom.featuredToggle.checked,
+          bestSelling: dom.bestSellingToggle.checked,
+          newArrival: dom.newArrivalToggle.checked,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+
+        await set(dbRef(database, `products/${productId}`), productPayload);
+
+        clearDirty();
+        dom.savedProductIdText.textContent = productId;
+        dom.saveSuccessDesc.textContent =
+          statusMode === "published"
+            ? "Your product is now live and published on the RBR POLTI HOUSE Customer Website."
+            : "Your product has been saved as a Draft in Firebase Realtime Database.";
+        dom.saveSuccessModal.classList.add("is-open");
+        dom.saveSuccessModal.setAttribute("aria-hidden", "false");
+        showToast(
+          statusMode === "published" ? "Product Published" : "Draft Saved",
+          `${productPayload.name} saved successfully.`,
+          "success"
+        );
+      } catch (err) {
+        showToast(
+          "Save Failed",
+          err && err.message ? err.message : "Failed to save product to Firebase Realtime Database.",
+          "error",
+          5000
+        );
+      } finally {
+        state.isSaving = false;
+        dom.publishProductBtn.disabled = false;
+        dom.saveDraftBtn.disabled = false;
+        activeBtn.textContent = originalText;
+      }
+    }
+
+    /* ========================================================================
+       11. RESET FORM & NAVIGATION GUARDS
+       ======================================================================== */
+    function resetEntireForm() {
+      dom.addProductForm.reset();
+      state.mainImageUrl = "";
+      state.galleryUrls = [];
+      dom.mainImagePreviewImg.src = "";
+      dom.mainImagePreviewBox.classList.remove("is-visible");
+      renderGalleryGrid();
+      dom.specsList.textContent = "";
+      addSpecRow("Weight", "");
+      addSpecRow("Brand", "RBR POLTI HOUSE");
+
+      dom.freeDeliveryPanel.classList.remove("is-visible");
+      [dom.condAmountInput, dom.condKgInput, dom.condPieceInput, dom.condBagInput].forEach((inp) => {
+        inp.disabled = true;
+        inp.value = "";
+      });
+
+      document.querySelectorAll(".is-invalid").forEach((el) => el.classList.remove("is-invalid"));
+      document.querySelectorAll(".field-error").forEach((el) => {
+        el.textContent = "";
+        el.classList.remove("is-visible");
+      });
+
+      generateNewProductId();
+      updateUnitLabelsAndFields();
+      computePricingMetrics();
+      computeStockMetrics();
+      buildFreeDeliveryRules();
+      updateLivePreview();
+      clearDirty();
+      dom.unsavedIndicator.textContent = "Ready to create product";
+      dom.unsavedIndicator.style.color = "var(--text-600)";
+    }
+
+    function bindEvents() {
+      dom.regenIdBtn.addEventListener("click", () => {
+        generateNewProductId();
+        markDirty();
+      });
+
+      // Custom Category
+      dom.toggleCustomCatBtn.addEventListener("click", () => {
+        dom.customCatBox.classList.toggle("is-visible");
+        if (dom.customCatBox.classList.contains("is-visible")) {
+          dom.customCatInput.focus();
+        }
+      });
+
+      dom.addCustomCatBtn.addEventListener("click", () => {
+        const newCat = dom.customCatInput.value.trim();
+        if (!newCat) return;
+        const exists = Array.from(dom.categorySelect.options).some(
+          (opt) => opt.value.toLowerCase() === newCat.toLowerCase()
+        );
+        if (!exists) {
+          const opt = document.createElement("option");
+          opt.value = newCat;
+          opt.textContent = newCat;
+          dom.categorySelect.appendChild(opt);
+        }
+        dom.categorySelect.value = newCat;
+        dom.customCatInput.value = "";
+        dom.customCatBox.classList.remove("is-visible");
+        markDirty();
+        updateLivePreview();
+      });
+
+      // Image Provider config toggle
+      dom.uploadProviderSelect.addEventListener("change", () => {
+        const val = dom.uploadProviderSelect.value;
+        if (val === "imgbb") {
+          dom.providerConfigField.style.display = "flex";
+          dom.providerConfigLabel.textContent = "ImgBB API Key";
+          dom.providerConfigInput.placeholder = "Paste ImgBB API key";
+          dom.cloudinaryPresetField.style.display = "none";
+        } else if (val === "cloudinary") {
+          dom.providerConfigField.style.display = "flex";
+          dom.providerConfigLabel.textContent = "Cloudinary Cloud Name";
+          dom.providerConfigInput.placeholder = "Enter cloud name";
+          dom.cloudinaryPresetField.style.display = "flex";
+        } else {
+          dom.providerConfigField.style.display = "none";
+          dom.cloudinaryPresetField.style.display = "none";
+        }
+      });
+
+      // Main Image Upload / Dropzone / Replace / Remove / URL
+      dom.chooseMainImageBtn.addEventListener("click", () => dom.mainImageFileInput.click());
+      dom.replaceMainImageBtn.addEventListener("click", () => dom.mainImageFileInput.click());
+      dom.removeMainImageBtn.addEventListener("click", () => setMainImageUrl(""));
+
+      dom.mainImageFileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleMainFileSelected(e.target.files[0]);
+        }
+      });
+
+      dom.mainImageDropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dom.mainImageDropzone.classList.add("is-dragover");
+      });
+      dom.mainImageDropzone.addEventListener("dragleave", () => {
+        dom.mainImageDropzone.classList.remove("is-dragover");
+      });
+      dom.mainImageDropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dom.mainImageDropzone.classList.remove("is-dragover");
+        if (e.dataTransfer?.files?.[0]) {
+          handleMainFileSelected(e.dataTransfer.files[0]);
+        }
+      });
+
+      dom.applyMainUrlBtn.addEventListener("click", () => {
+        const url = dom.mainImageUrlInput.value.trim();
+        if (!isValidHttpUrl(url)) {
+          setFieldError(dom.mainImageUrlInput, dom.mainImageError, "Please enter a valid hosted HTTP/HTTPS image URL.");
+          return;
+        }
+        setMainImageUrl(url);
+      });
+
+      // Gallery Upload / Replace / URL
+      dom.addGalleryImagesBtn.addEventListener("click", () => dom.galleryFilesInput.click());
+      dom.galleryFilesInput.addEventListener("change", (e) => {
+        handleGalleryFilesSelected(e.target.files, -1);
+      });
+      dom.replaceGalleryFileInput.addEventListener("change", (e) => {
+        handleGalleryFilesSelected(e.target.files, state.replaceGalleryIndex);
+        state.replaceGalleryIndex = -1;
+      });
+      dom.addGalleryUrlBtn.addEventListener("click", () => {
+        const url = dom.galleryUrlInput.value.trim();
+        if (!isValidHttpUrl(url)) {
+          showToast("Invalid URL", "Please enter a valid HTTP/HTTPS image URL.", "error");
+          return;
+        }
+        state.galleryUrls.push(url);
+        dom.galleryUrlInput.value = "";
+        renderGalleryGrid();
+        markDirty();
+      });
+
+      // Sync Unit Price <-> Regular/Final Price & Unit Stock <-> Available Stock
+      dom.unitTypeSelect.addEventListener("change", () => {
+        updateUnitLabelsAndFields();
+        markDirty();
+      });
+
+      dom.unitPriceInput.addEventListener("input", () => {
+        if (!dom.regularPriceInput.value || dom.discountPriceInput.value === "") {
+          dom.regularPriceInput.value = dom.unitPriceInput.value;
+        }
+        markDirty();
+        updateLivePreview();
+      });
+
+      dom.regularPriceInput.addEventListener("input", () => {
+        const metrics = computePricingMetrics();
+        dom.unitPriceInput.value = metrics.finalPrice > 0 ? String(metrics.finalPrice) : "";
+        markDirty();
+        updateLivePreview();
+      });
+
+      dom.discountPriceInput.addEventListener("input", () => {
+        const metrics = computePricingMetrics();
+        if (metrics.finalPrice > 0) {
+          dom.unitPriceInput.value = String(metrics.finalPrice);
+        }
+        markDirty();
+        updateLivePreview();
+      });
+
+      dom.removeDiscountBtn.addEventListener("click", () => {
+        dom.discountPriceInput.value = "";
+        const metrics = computePricingMetrics();
+        dom.unitPriceInput.value = metrics.finalPrice > 0 ? String(metrics.finalPrice) : "";
+        markDirty();
+        updateLivePreview();
+      });
+
+      dom.unitStockInput.addEventListener("input", () => {
+        dom.availableStockInput.value = dom.unitStockInput.value;
+        markDirty();
+        updateLivePreview();
+      });
+
+      dom.availableStockInput.addEventListener("input", () => {
+        dom.unitStockInput.value = dom.availableStockInput.value;
+        markDirty();
+        updateLivePreview();
+      });
+
+      [dom.minStockAlertInput, dom.maxStockInput, dom.stockTrackingToggle].forEach((el) => {
+        el.addEventListener("input", () => {
+          markDirty();
+          updateLivePreview();
+        });
+        el.addEventListener("change", () => {
+          markDirty();
+          updateLivePreview();
+        });
+      });
+
+      // Free Delivery toggles & inputs
+      dom.freeDeliveryToggle.addEventListener("change", () => {
+        dom.freeDeliveryPanel.classList.toggle("is-visible", dom.freeDeliveryToggle.checked);
+        markDirty();
+        updateLivePreview();
+      });
+
+      const condPairs = [
+        [dom.condAmountCheck, dom.condAmountInput],
+        [dom.condKgCheck, dom.condKgInput],
+        [dom.condPieceCheck, dom.condPieceInput],
+        [dom.condBagCheck, dom.condBagInput]
+      ];
+      condPairs.forEach(([chk, inp]) => {
+        chk.addEventListener("change", () => {
+          inp.disabled = !chk.checked;
+          if (chk.checked) inp.focus();
+          markDirty();
+          updateLivePreview();
+        });
+        inp.addEventListener("input", () => {
+          markDirty();
+          updateLivePreview();
+        });
+      });
+
+      [
+        dom.freeDeliveryMatchSelect,
+        dom.stdDeliveryInput,
+        dom.expDeliveryInput,
+        dom.insideDhakaInput,
+        dom.outsideDhakaInput
+      ].forEach((el) => {
+        el.addEventListener("input", () => {
+          markDirty();
+          updateLivePreview();
+        });
+        el.addEventListener("change", () => {
+          markDirty();
+          updateLivePreview();
+        });
+      });
+
+      // Basic text fields live preview
+      [dom.productNameInput, dom.categorySelect, dom.brandInput, dom.skuInput, dom.shortDescInput, dom.fullDescInput, dom.statusSelect].forEach((el) => {
+        el.addEventListener("input", () => {
+          markDirty();
+          updateLivePreview();
+        });
+        el.addEventListener("change", () => {
+          markDirty();
+          updateLivePreview();
+        });
+      });
+
+      // Specifications
+      dom.addSpecBtn.addEventListener("click", () => {
+        addSpecRow();
+        markDirty();
+      });
+
+      // Save / Draft / Reset / Cancel
+      dom.publishProductBtn.addEventListener("click", () => {
+        dom.statusSelect.value = "published";
+        saveProductToFirebase("published");
+      });
+
+      dom.saveDraftBtn.addEventListener("click", () => {
+        dom.statusSelect.value = "draft";
+        saveProductToFirebase("draft");
+      });
+
+      dom.resetFormBtn.addEventListener("click", () => {
+        dom.resetModal.classList.add("is-open");
+        dom.resetModal.setAttribute("aria-hidden", "false");
+      });
+
+      dom.cancelResetBtn.addEventListener("click", () => {
+        dom.resetModal.classList.remove("is-open");
+        dom.resetModal.setAttribute("aria-hidden", "true");
+      });
+
+      dom.confirmResetBtn.addEventListener("click", () => {
+        dom.resetModal.classList.remove("is-open");
+        dom.resetModal.setAttribute("aria-hidden", "true");
+        resetEntireForm();
+        showToast("Form Reset", "Product form cleared.", "info");
+      });
+
+      dom.cancelBtn.addEventListener("click", () => {
+        if (!state.hasUnsavedChanges || window.confirm("Discard unsaved changes and return to Admin Dashboard?")) {
+          state.hasUnsavedChanges = false;
+          window.location.href = "admin.html";
+        }
+      });
+
+      dom.addAnotherBtn.addEventListener("click", () => {
+        dom.saveSuccessModal.classList.remove("is-open");
+        dom.saveSuccessModal.setAttribute("aria-hidden", "true");
+        resetEntireForm();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Unsaved changes browser warning
+      window.addEventListener("beforeunload", (e) => {
+        if (state.hasUnsavedChanges && !state.isSaving) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+    }
+
+    function initPage() {
+      generateNewProductId();
+      addSpecRow("Weight", "");
+      addSpecRow("Brand", "RBR POLTI HOUSE");
+      updateUnitLabelsAndFields();
+      computePricingMetrics();
+      computeStockMetrics();
+      buildFreeDeliveryRules();
+      updateLivePreview();
+      bindEvents();
+      initSecurityGuard();
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
